@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- http sin cifrar: lo necesitan muchos canales IPTV (HlsProxy.kt), que estan en cualquier dominio. Las paginas siguen en https:
+     Offline.kt pasa a https las que piden http y el WebView no carga contenido http dentro de una pagina https. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -39,6 +39,7 @@ import androidx.webkit.WebViewFeature
 import java.net.URL
 import kotlin.concurrent.thread
 
+internal const val ASSETS_HOST = "appassets.androidplatform.net"
 internal const val ASSETS_URL = "https://appassets.androidplatform.net/assets/"
 internal const val HOME_URL = "https://appassets.androidplatform.net/assets/home.html"
 internal const val IPTV_URL = "https://appassets.androidplatform.net/assets/iptv.html"

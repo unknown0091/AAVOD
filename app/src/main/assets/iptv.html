@@ -65,7 +65,14 @@
   body.picking #hint { display: none; }
   /* Volver: solo en el telefono (el auto ya tiene su boton). */
   .back { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  #pb { background: rgba(17, 20, 23, .8); color: #fff; }
+  #pbar .back { background: rgba(17, 20, 23, .8); color: #fff; }
+  /* Canal que no se puede ver: motivo y paso al siguiente. */
+  #perr { position: absolute; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--bg);
+    padding: calc(var(--in-t) + 72px) calc(var(--in-r) + 24px) calc(var(--in-b) + 24px) calc(var(--in-l) + 24px); }
+  #perr.on { display: flex; }
+  #perr p { margin: 0 0 12px; max-width: 420px; font-size: 18px; line-height: 1.4; text-align: center; }
+  #perr button { width: 100%; max-width: 320px; min-height: 60px; font-size: 18px; font-weight: 700; }
+  #pskip { background: var(--accent); color: var(--ink); }
   #hb { display: none; margin-inline-end: 12px; }
   body.picking #hb { display: flex; }
   html.car .back { display: none !important; }
@@ -95,7 +102,8 @@
 <div id="sentinel"></div>
 <div id="hint"></div>
 <div id="picker"><div class="grid" id="pgrid"></div></div>
-<div id="player"><div id="pbar"><button class="back" id="pb" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><span id="pname"></span></div><video id="v" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" controls autoplay playsinline></video></div>
+<div id="player"><div id="pbar"><button class="back" id="pb" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><span id="pname"></span><button class="back" id="pprev" aria-label="Previous channel"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v14L8 12zM5 5v14"/></svg></button><button class="back" id="pnext" aria-label="Next channel"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5v14l11-7zM19 5v14"/></svg></button></div>
+<div id="perr"><p id="pwhy"></p><button id="pskip">Next channel</button><button id="pretry">Try again</button></div><video id="v" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" controls autoplay playsinline></video></div>
 <script>
 const L2 = { es: 'spa', en: 'eng', pt: 'por', fr: 'fra', de: 'deu', it: 'ita', ru: 'rus', ar: 'ara', hi: 'hin', zh: 'zho', ro: 'ron', tr: 'tur',
   pl: 'pol', nl: 'nld', ja: 'jpn', ko: 'kor', uk: 'ukr', el: 'ell', he: 'heb', id: 'ind', sv: 'swe', hu: 'hun', cs: 'ces', bg: 'bul',
@@ -206,19 +214,85 @@ function play(id, name) {
   const s = J(iptv.streams(id));
   cur = { s, i: 0, id };
   $('pname').textContent = name;
+  $('perr').classList.remove('on');
   localStorage.setItem('iptvNow', JSON.stringify({ i: id, n: name }));
   $('player').classList.add('on');
-  if (!s.length) { $('pname').textContent = name + ' \u2014 unavailable'; return; }
+  // Intentos: directo y, si falla, a traves de la app (/hls, HlsProxy.kt), primero con hls.js (Pluto TV cambia de clave y de
+  // formato en cada corte y el reproductor del WebView no lo tolera) y despues con el del WebView. Los http:// solo por la app.
+  // Van al final y primero con el del WebView, que aguanta mejor los cortes de esos servidores.
+  cur.t = [];
+  const plain = [];
+  for (const [u] of s) {
+    const relay = '/hls?u=' + encodeURIComponent(u);
+    if (/^https:/i.test(u)) cur.t.push({ u }, { u: relay, js: true }, { u: relay });
+    else if (/^http:/i.test(u)) plain.push({ u: relay }, { u: relay, js: true });
+  }
+  cur.t.push(...plain);
+  if (!cur.t.length) { fail(); return; }
   load();
 }
-function load() { const v = $('v'); v.src = cur.s[cur.i][0]; v.play().catch(() => {}); }
-$('v').addEventListener('error', () => {
+const WAIT_MS = 20000;
+let wait = 0, hls = null, hlsLib = null;
+function loadHls() {
+  return hlsLib || (hlsLib = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'hls.light.min.js'; s.onload = ok; s.onerror = no;
+    document.head.appendChild(s);
+  }));
+}
+function dropHls() { if (hls) { hls.destroy(); hls = null; } }
+async function load() {
+  const v = $('v'), c = cur, i = c.i, t = c.t[i];
+  dropHls();
+  clearTimeout(wait);
+  if (t.js) {
+    v.removeAttribute('src');
+    try { await loadHls(); } catch (e) {}
+    if (cur !== c || c.i !== i) return;
+    if (!window.Hls || !Hls.isSupported()) { tryNext(); return; }
+    const h = hls = new Hls();
+    h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal && hls === h) tryNext(); });
+    h.loadSource(t.u);
+    h.attachMedia(v);
+  } else v.src = t.u;
+  v.play().catch(() => {});
+  wait = setTimeout(() => { if (cur && v.readyState < 2) tryNext(); }, WAIT_MS);
+}
+function tryNext() {
   if (!cur) return;
-  if (cur.i + 1 < cur.s.length) { cur.i++; load(); } else { $('pname').textContent += ' \u2014 unavailable'; }
-});
-function stopPlayer() {
+  clearTimeout(wait);
+  if (cur.i + 1 < cur.t.length) { cur.i++; load(); } else fail();
+}
+function clearVideo() {
   const v = $('v');
+  clearTimeout(wait);
+  dropHls();
   v.pause(); v.removeAttribute('src'); v.load();
+}
+async function fail() {
+  const c = cur;
+  clearVideo();
+  $('pwhy').textContent = "This channel can't be played.";
+  $('perr').classList.add('on');
+  if (!c.t.length) return;
+  let st = 0;
+  try {
+    const stop = new AbortController();
+    const r = await fetch(c.t[c.t.length - 1].u, { signal: stop.signal });
+    st = r.status;
+    stop.abort();
+  } catch (e) {}
+  if (cur !== c) return;
+  $('pwhy').textContent = st === 404 || st === 410 ? 'This channel is offline.'
+    : st === 401 || st === 403 || st === 451 ? 'This channel refused access. It may be blocked in your country.'
+    : st === 429 ? 'This channel is busy. Try again in a few minutes.'
+    : st >= 200 && st < 300 ? "This channel answers, but its video is locked or can't be played here."
+    : "This channel's server is not answering.";
+}
+$('v').addEventListener('error', () => { if (cur && !hls && $('v').hasAttribute('src')) tryNext(); });
+$('pretry').addEventListener('click', () => { if (cur) play(cur.id, $('pname').textContent); });
+function stopPlayer() {
+  clearVideo();
   $('player').classList.remove('on');
   cur = null;
   localStorage.removeItem('iptvNow');
@@ -236,6 +310,8 @@ function iptvBack() {
   return false;
 }
 for (const b of ['hb', 'pb']) $(b).addEventListener('click', iptvBack);
+for (const b of ['pnext', 'pskip']) $(b).addEventListener('click', () => iptvStep(1));
+$('pprev').addEventListener('click', () => iptvStep(-1));
 function iptvStep(d) {
   if (!cur) return false;
   let rows = [...$('list').querySelectorAll('.row')];

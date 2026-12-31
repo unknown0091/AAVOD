@@ -61,6 +61,7 @@ internal open class OfflineRetry(ctx: Context, private val overlay: View) : WebV
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
         val u = request.url
         val path = u.path.orEmpty()
+        if (path == HLS_PATH && u.host == ASSETS_HOST) return if (hlsAllowed(currentUrl)) hlsResponse(request) else null
         if (u.host?.endsWith("netflix.com") == true && !Regex("\\.(js|css|png|jpg|svg|woff2?|ico|webp)$").containsMatchIn(path)) {
             // ===================== NETFLIX: BLOQUEO DE PETICIONES DE REPRODUCCION =====================
             // RESUMEN ACTUAL (2026-12-16): Netflix NO reproduce ningun titulo (M7702-1003; la sesion se mantiene). Falla al crear la
