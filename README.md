@@ -1,4 +1,4 @@
-# AA Video on Demand
+# AA-STREAM
 
 Android app that shows streaming video sites on the Android Auto screen of the car. The phone app is used to sign in and to change settings; the car screen shows the sites and the playback controls.
 

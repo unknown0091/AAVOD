@@ -39,7 +39,9 @@ import androidx.webkit.WebViewFeature
 import java.net.URL
 import kotlin.concurrent.thread
 
+internal const val ASSETS_URL = "https://appassets.androidplatform.net/assets/"
 internal const val HOME_URL = "https://appassets.androidplatform.net/assets/home.html"
+internal const val IPTV_URL = "https://appassets.androidplatform.net/assets/iptv.html"
 
 internal val DRM_HOSTS = listOf(
     "youtube.com", "netflix.com", "disneyplus.com", "disney.com", "primevideo.com", "amazon.com",
@@ -316,7 +318,7 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
     private fun updateCover() {
         val on = speed.moving && flag(carContext, "audioWhileMoving")
-        cover?.update(on, meta?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty(), meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART))
+        cover?.update(on, meta?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty())
         placeEnd()
     }
 
@@ -456,7 +458,7 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
     private fun placeEnd() {
         val overCover = endCounting && cover?.shown == true
-        cover?.hideArt(overCover)
+        cover?.endPanelUp(overCover)
         end?.place(overCover)
     }
 
@@ -475,6 +477,7 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private fun setTime(id: String, seconds: Int, duration: Int, playbackRate: Float) {
         val wasWatching = onWatch
         lastTimeAt = SystemClock.uptimeMillis()
+        cover?.time(seconds, duration)
         if (!wasWatching) invalidate()
         val now = SystemClock.elapsedRealtime()
         val expected = positionMs + if (playing) ((now - published) * rate).toLong() else 0L
@@ -498,6 +501,7 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         if (key == metaKey) return
         metaKey = key
         durationMs = 0L
+        cover?.time(0, 0)
         fun publish(bmp: Bitmap?) {
             if (metaKey != key || !lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) return
             meta = MediaMetadata.Builder()
@@ -830,6 +834,10 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                 topMargin = t
             }
         }
+        val insets = safeInsets(listOf(l, t, r, b), stable)
+        if (pageUrl.startsWith(ASSETS_URL)) js(safeInsetsJs(insets, frame.resources.displayMetrics.density))
+        cover?.view?.setPadding(insets[0], insets[1], insets[2], insets[3])
+        nav?.view?.setPadding(insets[0], 0, 0, 0)
     }
 
     private fun geometry(then: (Geometry) -> Unit) {

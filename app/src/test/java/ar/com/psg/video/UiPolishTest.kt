@@ -37,8 +37,9 @@ class UiPolishTest {
             listOf(
                 R.string.group_playback to listOf("quality", "autoplay"),
                 R.string.group_car to listOf(
-                    "audioWhileMoving", "background", "navOverlay", "resumeOnReconnect", "navControls", "showPlayPause", "settingsEverywhere", "textZoom",
+                    "textZoom", "audioWhileMoving", "background", "navOverlay", "resumeOnReconnect",
                 ),
+                R.string.group_car_buttons to listOf("navControls", "showPlayPause", "settingsEverywhere"),
             ),
             PHONE_GROUPS,
         )

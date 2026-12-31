@@ -20,7 +20,7 @@ internal class NavCard(ctx: Context) {
             setPaddingRelative(dp(14), dp(12), dp(20), dp(14))
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(PANEL_CORNER_DP).toFloat()
-                setColor(PANEL_SCRIM)
+                setColor(UI_ACCENT)
             }
             elevation = dp(4).toFloat()
             addView(FrameLayout(ctx).apply {
@@ -39,15 +39,16 @@ internal class NavCard(ctx: Context) {
             addView(android.widget.LinearLayout(ctx).apply {
                 orientation = android.widget.LinearLayout.VERTICAL
                 addView(android.widget.TextView(ctx).also { distance = it }.apply {
-                    setTextColor(android.graphics.Color.WHITE)
+                    setTextColor(UI_INK)
                     textSize = 32f
-                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    typeface = ctx.uiFont(800)
                     fontFeatureSettings = "tnum"
                     includeFontPadding = false
                     maxLines = 1
                 })
                 addView(android.widget.TextView(ctx).also { text = it }.apply {
-                    setTextColor(0xDEFFFFFF.toInt())
+                    setTextColor(UI_INK)
+                    typeface = ctx.uiFont(400)
                     textSize = 20f
                     maxLines = 2
                     ellipsize = android.text.TextUtils.TruncateAt.END
@@ -72,7 +73,7 @@ internal class NavCard(ctx: Context) {
         text?.text = turn.maneuver
         text?.visibility = if (turn.maneuver.isEmpty()) View.GONE else View.VISIBLE
         val arrow = turn.icon
-        icon?.imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+        icon?.imageTintList = android.content.res.ColorStateList.valueOf(UI_INK)
         if (arrow != null) icon?.setImageIcon(arrow) else icon?.setImageResource(maneuverIcon(maneuverOf(turn.maneuver)))
         badge?.setImageDrawable(badgeIcon)
         badge?.visibility = if (badgeIcon == null) View.GONE else View.VISIBLE

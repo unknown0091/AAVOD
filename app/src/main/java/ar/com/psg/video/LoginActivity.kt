@@ -6,8 +6,6 @@ import android.content.SharedPreferences
 import android.media.session.MediaController
 import android.net.Uri
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
@@ -88,6 +86,8 @@ internal fun signInChanged(prefs: SharedPreferences, signedIn: Boolean): Boolean
 private const val SIGN_IN_URL = "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=" +
     "https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Dm%26next%3D%252F"
 
+internal const val EXTRA_TAB = "tab"
+
 class LoginActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) =
         locationAnswered()
@@ -108,6 +108,10 @@ class LoginActivity : Activity() {
     private var client: OfflineRetry? = null
     private var web: WebView? = null
     private var bar: RemoteBar? = null
+    private var remote: RemoteBar? = null
+    private var root: FrameLayout? = null
+    private var page: View? = null
+    private var safety: View? = null
     private var banner: View? = null
     private var installBanner: View? = null
     private val car by lazy { MediaController(this, mediaSession(this).sessionToken) }
@@ -115,17 +119,10 @@ class LoginActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         logDrmInfo()
-        actionBar?.apply {
-            val dp = resources.displayMetrics.density
-            val px = (32 * dp).toInt()
-            val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
-            getDrawable(R.mipmap.ic_launcher)!!.apply { setBounds(0, 0, px, px) }.draw(android.graphics.Canvas(bmp))
-            setIcon(android.graphics.drawable.LayerDrawable(arrayOf(android.graphics.drawable.BitmapDrawable(resources, bmp)))
-                .apply { setLayerInsetEnd(0, (12 * dp).toInt()) })
-            setDisplayShowHomeEnabled(true)
-        }
         val offline = offlineView(this)
         val barBox = FrameLayout(this)
+        val tabs = NavBar(this, onBack = { backIptvFirst { web?.takeIf { it.canGoBack() }?.goBack() } }, onPick = ::pick)
+        tabs.select(Tab.HOME)
         val retrying = object : OfflineRetry(this, offline) {
             override fun onLoaded(view: WebView) {
                 CookieManager.getInstance().flush()
@@ -149,12 +146,15 @@ class LoginActivity : Activity() {
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
                 super.doUpdateVisitedHistory(view, url, isReload)
                 barBox.visibility = if (isCarSignIn(url)) View.GONE else View.VISIBLE
-                bar?.setOnHome(url == null || url.startsWith(HOME_URL))
+                val home = url == null || url.startsWith(HOME_URL)
+                bar?.setOnHome(home)
+                tabs.select(if (home) Tab.HOME else if (url!!.startsWith(IPTV_URL)) Tab.LIVE else null)
             }
         }.also { client = it }
-        bar = RemoteBar(this, car).also { barBox.addView(it) }
+        bar = RemoteBar(this, car, onOpen = ::openRemote).also { barBox.addView(it) }
         val page = FrameLayout(this).apply {
             addView(WebView(context).also { web = it }.apply {
+                setBackgroundColor(UI_BG)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 phoneBaseUa = settings.userAgentString
@@ -192,12 +192,17 @@ class LoginActivity : Activity() {
             })
             addView(offline)
         }
-        setContentView(android.widget.LinearLayout(this).apply {
+        val column = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             addView(installBanner().also { installBanner = it })
             addView(signInBanner().also { banner = it })
             addView(page, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
             addView(barBox)
+            addView(tabs)
+        }
+        setContentView(FrameLayout(this).also { root = it }.apply {
+            setBackgroundColor(UI_BG)
+            addView(column.also { this@LoginActivity.page = it }, FrameLayout.LayoutParams(-1, -1))
             androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(this) { v, insets ->
                 val bars = insets.getInsets(
                     androidx.core.view.WindowInsetsCompat.Type.systemBars() or
@@ -233,9 +238,9 @@ class LoginActivity : Activity() {
     private fun installBanner() = android.widget.LinearLayout(this).apply {
         val dp = resources.displayMetrics.density
         gravity = android.view.Gravity.CENTER_VERTICAL
-        setBackgroundColor(context.barBg())
+        setBackgroundColor(UI_RAISED)
         setPadding((12 * dp).toInt(), (8 * dp).toInt(), 0, (8 * dp).toInt())
-        val white = android.content.res.ColorStateList.valueOf(context.barFg())
+        val white = android.content.res.ColorStateList.valueOf(UI_FG)
         val (title, text) = installTextsNow()
         addView(android.widget.ImageView(context).apply {
             setImageResource(R.drawable.ic_flag)
@@ -246,17 +251,21 @@ class LoginActivity : Activity() {
             setPadding((12 * dp).toInt(), 0, (8 * dp).toInt(), 0)
             addView(android.widget.TextView(context).apply {
                 setText(title)
-                setTextColor(context.barFg())
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(UI_FG)
+                typeface = uiFont(700)
             })
             addView(android.widget.TextView(context).apply {
                 setText(text)
-                setTextColor(context.barFgSoft())
+                setTextColor(UI_MUTED)
             })
             addView(android.widget.Button(context, null, android.R.attr.borderlessButtonStyle).apply {
                 setText(R.string.install_open_aaai)
                 setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(AAAI_RELEASES))) }
                 setPadding(0, 0, 0, 0)
+                gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+                isAllCaps = false
+                typeface = uiFont(700)
+                setTextColor(UI_ACCENT)
                 minWidth = 0
                 minimumWidth = 0
             })
@@ -280,20 +289,23 @@ class LoginActivity : Activity() {
     private fun signInBanner() = android.widget.LinearLayout(this).apply {
         val dp = resources.displayMetrics.density
         gravity = android.view.Gravity.CENTER_VERTICAL
-        setBackgroundColor(context.barBg())
+        setBackgroundColor(UI_RAISED)
         setPadding((12 * dp).toInt(), (4 * dp).toInt(), 0, (4 * dp).toInt())
-        val white = android.content.res.ColorStateList.valueOf(context.barFg())
+        val white = android.content.res.ColorStateList.valueOf(UI_FG)
         addView(android.widget.ImageView(context).apply {
             setImageResource(R.drawable.ic_account_circle)
             imageTintList = white
         })
         addView(android.widget.TextView(context).apply {
             setText(R.string.banner_text)
-            setTextColor(context.barFg())
+            setTextColor(UI_FG)
             setPadding((12 * dp).toInt(), 0, (8 * dp).toInt(), 0)
         }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
         addView(android.widget.Button(context, null, android.R.attr.borderlessButtonStyle).apply {
             setText(R.string.banner_signin)
+            isAllCaps = false
+            typeface = uiFont(700)
+            setTextColor(UI_ACCENT)
             setOnClickListener { web?.let { loadWithUa(it, SIGN_IN_URL) } }
         })
         addView(android.widget.ImageButton(context).apply {
@@ -332,13 +344,68 @@ class LoginActivity : Activity() {
         }
     }
 
+    // Aviso de seguridad a pantalla completa: tapa la app hasta aceptarlo (atras sale de la app).
     private fun showSafety() {
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.safety_title)
-            .setMessage(getString(R.string.safety_text) + "\n\n" + getString(R.string.phone_notice))
-            .setCancelable(false)
-            .setPositiveButton(R.string.safety_accept) { _, _ -> acceptSafety(prefs(this)) }
-            .show()
+        val root = root ?: return
+        root.addView(android.widget.ScrollView(this).apply {
+            setBackgroundColor(UI_BG)
+            isFillViewport = true
+            isClickable = true
+            addView(android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setPadding(dp(24), dp(56), dp(24), dp(28))
+                addView(android.widget.ImageView(context).apply { setImageResource(R.drawable.sign_warning) },
+                    android.widget.LinearLayout.LayoutParams(dp(160), dp(160)))
+                fun line(text: Int, size: Float, weight: Int, color: Int, top: Int) = addView(
+                    uiText(context, size, weight, color).apply {
+                        setText(text)
+                        setLineSpacing(0f, 1.15f)
+                    },
+                    android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(top) },
+                )
+                line(R.string.safety_title, 40f, 800, UI_FG, 28)
+                line(R.string.safety_text, 18f, 400, UI_FG, 12)
+                line(R.string.phone_notice, 16f, 400, UI_MUTED, 16)
+                addView(View(context), android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+                addView(uiText(context, 18f, 800, UI_INK).apply {
+                    setText(R.string.safety_accept)
+                    gravity = android.view.Gravity.CENTER
+                    background = uiRipple(UI_ACCENT, dp(12).toFloat())
+                    minHeight = dp(60)
+                    accessibilityDelegate = object : View.AccessibilityDelegate() {
+                        override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                            super.onInitializeAccessibilityNodeInfo(host, info)
+                            info.className = android.widget.Button::class.java.name
+                        }
+                    }
+                    setOnClickListener {
+                        acceptSafety(prefs(this@LoginActivity))
+                        closeSafety()
+                    }
+                }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+            })
+        }.also { safety = it }, FrameLayout.LayoutParams(-1, -1))
+        page?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    }
+
+    private fun closeSafety() {
+        safety?.let { root?.removeView(it) }
+        safety = null
+        page?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    }
+
+    private fun openRemote() {
+        if (remote != null) return
+        remote = RemoteBar(this, car, full = true, onClose = ::closeRemote).also { root?.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        page?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    }
+
+    private fun closeRemote() {
+        val r = remote ?: return
+        remote = null
+        r.release()
+        root?.removeView(r)
+        page?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     }
 
     private fun checkUpdate() = thread {
@@ -361,6 +428,7 @@ class LoginActivity : Activity() {
     }
 
     override fun onDestroy() {
+        remote?.release()
         bar?.release()
         client?.release()
         web?.destroy()
@@ -373,26 +441,23 @@ class LoginActivity : Activity() {
         carLink?.reload()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        val tint = obtainStyledAttributes(intArrayOf(android.R.attr.colorControlNormal)).run {
-            getColorStateList(0).also { recycle() }
+    private fun pick(tab: Tab) {
+        when (tab) {
+            Tab.HOME -> web?.loadUrl(HOME_URL)
+            // "#new": abre la lista sin retomar el ultimo canal (ver el final de iptv.html).
+            // Si ya esta en la lista, cierra el video o el selector abierto.
+            Tab.LIVE -> web?.let {
+                if (it.url?.startsWith(IPTV_URL) != true) loadWithUa(it, "$IPTV_URL#new")
+                else it.evaluateJavascript("(typeof iptvBack==='function')&&iptvBack()", null)
+            }
+            Tab.SETTINGS -> startActivity(Intent(this, SettingsActivity::class.java))
         }
-        fun add(id: Int, title: String, icon: Int) = menu.add(Menu.NONE, id, id, title)
-            .setIcon(getDrawable(icon)!!.mutate().apply { setTintList(tint) })
-            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        add(MENU_BACK, "Volver", R.drawable.ic_arrow_back)
-        add(MENU_HOME, "Home", R.drawable.ic_home)
-        add(MENU_SETTINGS, getString(R.string.settings), R.drawable.ic_settings)
-        return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            MENU_BACK -> backIptvFirst { web?.takeIf { it.canGoBack() }?.goBack() }
-            MENU_HOME -> web?.loadUrl(HOME_URL)
-            else -> startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        return true
+    // La barra inferior de Ajustes vuelve a esta pantalla con la pestana elegida.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_TAB)?.let { name -> Tab.entries.find { it.name == name } }?.let(::pick)
     }
 
     private var lastBackAt = 0L
@@ -409,7 +474,11 @@ class LoginActivity : Activity() {
         w!!.evaluateJavascript("(typeof $fn==='function')&&$fn()") { if (it != "true") otherwise() }
     }
 
-    private fun handleBack() = backIptvFirst { handleBackDefault() }
+    private fun handleBack() = when {
+        safety != null -> finish()
+        remote != null -> closeRemote()
+        else -> backIptvFirst { handleBackDefault() }
+    }
 
     private fun handleBackDefault() {
         val w = web
@@ -428,10 +497,4 @@ class LoginActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() = handleBack()
-
-    private companion object {
-        const val MENU_BACK = 1
-        const val MENU_HOME = 2
-        const val MENU_SETTINGS = 3
-    }
 }

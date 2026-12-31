@@ -13,7 +13,7 @@ android {
 
         versionCode = 4
         versionName = "0.1.3"
-        base.archivesName = "AAVOD-" + versionName
+        base.archivesName = "AA-STREAM-" + versionName
     }
     buildTypes {
         release {
@@ -28,7 +28,7 @@ android {
     androidResources { generateLocaleConfig = true }
 }
 
-base.archivesName = "AA-Video-on-Demand-" + android.defaultConfig.versionName
+base.archivesName = "AA-STREAM-" + android.defaultConfig.versionName
 
 tasks.withType<Test>().configureEach {
     testLogging { events("passed", "failed", "skipped") }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ui_bg">#111417</color>
+    <color name="ui_surface">#1C2126</color>
+    <color name="ui_raised">#2A3138</color>
+    <color name="ui_line">#3A424B</color>
+    <color name="ui_fg">#F4F6F7</color>
+    <color name="ui_muted">#AAB4BE</color>
+    <color name="ui_accent">#FFC629</color>
+    <color name="ui_ink">#17140A</color>
+</resources>

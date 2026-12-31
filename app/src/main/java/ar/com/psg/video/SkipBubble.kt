@@ -31,7 +31,7 @@ internal class SkipBubble(ctx: Context, private val ui: Handler) {
             addView(android.widget.TextView(ctx).also { text = it }.apply {
                 setTextColor(android.graphics.Color.WHITE)
                 textSize = 20f
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                typeface = ctx.uiFont(700)
                 setShadowLayer(4f, 0f, 1f, 0x80000000.toInt())
                 setPadding(0, dp(4), 0, 0)
             }, android.widget.LinearLayout.LayoutParams(-2, -2))

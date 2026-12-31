@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Base.AppTheme" parent="@android:style/Theme.DeviceDefault.DayNight" />
+    <!-- Solo oscuro: el mismo aspecto en el telefono y en el auto. -->
+    <style name="Base.AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ui_bg</item>
+        <item name="android:colorBackground">@color/ui_bg</item>
+        <item name="android:colorPrimary">@color/ui_bg</item>
+        <item name="android:colorPrimaryDark">@color/ui_bg</item>
+        <item name="android:statusBarColor">@color/ui_bg</item>
+        <item name="android:navigationBarColor">@color/ui_bg</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:textColorPrimary">@color/ui_fg</item>
+        <item name="android:textColorSecondary">@color/ui_muted</item>
+        <item name="android:fontFamily">@font/overpass</item>
+        <item name="android:alertDialogTheme">@style/AppDialog</item>
+    </style>
+    <style name="AppDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorBackgroundFloating">@color/ui_raised</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:textColorPrimary">@color/ui_fg</item>
+        <item name="android:fontFamily">@font/overpass</item>
+    </style>
     <style name="AppTheme" parent="Base.AppTheme" />
 </resources>

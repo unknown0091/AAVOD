@@ -7,5 +7,5 @@ plugins {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "AA Video on Demand"
+rootProject.name = "AA-STREAM"
 include(":app")

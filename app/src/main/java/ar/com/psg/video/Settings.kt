@@ -39,8 +39,9 @@ internal val CAR_SETTINGS = listOf(
 internal val PHONE_GROUPS = listOf(
     R.string.group_playback to listOf("quality", "autoplay"),
     R.string.group_car to listOf(
-        "audioWhileMoving", "background", "navOverlay", "resumeOnReconnect", "navControls", "showPlayPause", "settingsEverywhere", "textZoom",
+        "textZoom", "audioWhileMoving", "background", "navOverlay", "resumeOnReconnect",
     ),
+    R.string.group_car_buttons to listOf("navControls", "showPlayPause", "settingsEverywhere"),
 )
 internal val SETTING_ICONS = mapOf(
     "quality" to R.drawable.ic_high_quality, "autoplay" to R.drawable.ic_skip_next,

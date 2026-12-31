@@ -1,80 +1,142 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Video</title>
+<title>AA-STREAM</title>
 <style>
-  :root { color-scheme: light dark; --bg: #fff; --fg: #111; --tile: #eceff1; --tile-active: #cfd8dc; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #000; --fg: #fff; --tile: #1f1f1f; --tile-active: #333; }
+  @font-face { font-family: Overpass; src: url("/res/font/overpass_var.ttf"); font-weight: 100 900; }
+  :root {
+    color-scheme: dark;
+    --bg: #111417; --tile: #1c2126; --raised: #2a3138; --line: #3a424b; --fg: #f4f6f7; --mut: #aab4be; --accent: #ffc629; --ink: #17140a;
+    /* Auto: margenes que tapan la barra lateral y los botones de Android Auto. Los pone la app (ScreenRules.kt: safeInsetsJs). */
+    --in-l: 0px; --in-t: 0px; --in-r: 0px; --in-b: 0px;
   }
-  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: sans-serif; }
-  body { padding: 16px; box-sizing: border-box; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: Overpass, sans-serif; }
+  body { padding: 0 16px 24px; }
+  h1 { margin: 0; height: 60px; display: flex; align-items: center; font-size: 26px; font-weight: 800; }
+  h1 svg { height: 34px; margin-inline-end: 10px; }
+  h2 { margin: 20px 0 10px; font-size: 18px; line-height: 24px; font-weight: 700; }
+  section:first-of-type h2 { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   a.tile {
-    position: relative;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 130px; padding: 12px; border-radius: 16px; background: var(--tile);
-    color: var(--fg); text-decoration: none; -webkit-tap-highlight-color: transparent;
+    display: flex; flex-direction: column; align-items: center; min-width: 0;
+    min-height: 112px; padding: 12px 4px 8px; border-radius: 12px; background: var(--tile);
+    color: var(--fg); text-decoration: none; text-align: center; -webkit-tap-highlight-color: transparent;
+    scroll-margin: calc(var(--in-t) + 12px) 0 calc(var(--in-b) + 12px);
   }
-  a.tile:active { background: var(--tile-active); }
+  a.tile:active { background: var(--raised); }
+  a.tile img { width: 48px; height: 48px; border-radius: 10px; object-fit: contain; margin-bottom: 8px; flex: none; }
+  .name { font-size: 15px; line-height: 1.2; font-weight: 700; }
+  .state { margin-top: 3px; font-size: 13px; line-height: 1.2; color: var(--mut); }
+  .state.bad { color: #ff9c8f; }
+  html:not(.car) .wide { grid-column: span 2; }
+  html:not(.car) .full { grid-column: 1 / -1; min-height: 80px; }
+  html:not(.car) .wide, html:not(.car) .full { flex-direction: row; gap: 16px; padding: 12px 20px; text-align: start; }
+  html:not(.car) .wide img, html:not(.car) .full img { margin: 0; }
+  html:not(.car) .wide img { width: 72px; height: 72px; }
+  html:not(.car) .wide .name, html:not(.car) .full .name { font-size: 21px; font-weight: 800; }
+  @media (min-width: 600px) {
+    html:not(.car) .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+
+  /* Auto: una sola grilla, sin titulos, dentro del area que Android Auto deja libre. */
+  html.car body { padding: calc(var(--in-t) + 12px) calc(var(--in-r) + 16px) calc(var(--in-b) + 16px) calc(var(--in-l) + 16px); }
+  html.car h1 { position: absolute; top: 0; left: calc(var(--in-l) + 20px); height: calc(var(--in-t) + 12px); font-size: 24px; }
+  html.car h2 { display: none; }
+  html.car main { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
+  html.car section, html.car .grid { display: contents; }
+  html.car a.tile { justify-content: center; min-height: 132px; border-radius: 16px; }
+  html.car a.tile img { width: 64px; height: 64px; border-radius: 13px; }
+  html.car .name { font-size: 16px; }
+  @media (min-width: 1100px) {
+    html.car main { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+    html.car a.tile { min-height: 176px; }
+    html.car a.tile img { width: 80px; height: 80px; border-radius: 16px; }
+    html.car .name { font-size: 18px; }
+  }
+
   /* Mosaico marcado con los botones siguiente/anterior del volante (Android Auto); "play" lo abre. */
-  a.tile.sel { outline: 5px solid #2196f3; outline-offset: 2px; background: var(--tile-active); }
-  a.tile img { width: 64px; height: 64px; border-radius: 12px; margin-bottom: 10px; }
-  a.tile span.name { font-size: 18px; font-weight: bold; text-align: center; }
-  .badge { position: absolute; top: 8px; right: 8px; font-size: 12px; font-weight: bold; line-height: 1; }
-  .badge.ok {
-    width: 22px; height: 22px; border-radius: 50%; background: #2e7d32; color: #fff;
-    display: flex; align-items: center; justify-content: center; font-size: 14px;
-  }
-  .badge.beta { color: #ffd600; border: 1px solid #ffd600; border-radius: 6px; padding: 3px 6px; background: #000; }
-  /* Solo modo desarrollador: la app agrega la clase "dev" al body al cargar esta pagina (Offline.kt). */
-  a.tile.dev-only { display: none; }
-  body.dev a.tile.dev-only { display: flex; }
+  a.tile.sel { background: var(--accent); color: var(--ink); }
+  a.tile.sel .state { color: var(--ink); }
+  body:not(.dev) .dev-only { display: none !important; }
 </style>
+<script>
+  // El puente "iptv" dice si es el telefono (canAdd) o el auto.
+  try { if (!iptv.canAdd()) document.documentElement.classList.add('car'); } catch (e) {}
+</script>
 </head>
 <body>
-<div class="grid">
-  <a class="tile" href="https://www.youtube.com/"><span class="badge ok">&#10003;</span><img src="icons/youtube.png" alt=""><span class="name">YouTube</span></a>
-  <a class="tile" href="https://www.netflix.com/"><span class="badge beta">DRM ERROR</span><img src="icons/netflix.png" alt=""><span class="name">Netflix</span></a>
-  <a class="tile" href="https://www.disneyplus.com/"><span class="badge ok">&#10003;</span><img src="icons/disney.png" alt=""><span class="name">Disney+</span></a>
-  <a class="tile" href="https://www.primevideo.com/"><span class="badge beta">BETA</span><img src="icons/prime.png" alt=""><span class="name">Prime Video</span></a>
-  <a class="tile" href="https://www.hbomax.com/"><span class="badge beta">BETA</span><img src="icons/hbomax.png" alt=""><span class="name">HBO Max</span></a>
-  <a class="tile" href="https://www.paramountplus.com/"><span class="badge beta">BETA</span><img src="icons/paramount.png" alt=""><span class="name">Paramount+</span></a>
-  <a class="tile" href="https://www.directvgo.com/"><span class="badge beta">BETA</span><img src="icons/dtvgo.svg" alt=""><span class="name">DTV GO</span></a>
-  <a class="tile" href="https://www.tiktok.com/"><span class="badge ok">&#10003;</span><img src="icons/tiktok.svg" alt=""><span class="name">TikTok</span></a>
-  <a class="tile" href="https://www.instagram.com/reels/"><span class="badge ok">&#10003;</span><img src="icons/instagram.svg" alt=""><span class="name">Instagram</span></a>
-  <a class="tile" href="https://www.facebook.com/watch/"><span class="badge ok">&#10003;</span><img src="icons/facebook.svg" alt=""><span class="name">Facebook</span></a>
-  <a class="tile" href="https://pluto.tv/watch/live-tv/"><span class="badge ok">&#10003;</span><img src="icons/pluto.svg" alt=""><span class="name">Pluto TV</span></a>
-  <a class="tile" href="https://www.twitch.tv/"><span class="badge ok">&#10003;</span><img src="icons/twitch.svg" alt=""><span class="name">Twitch</span></a>
-  <a class="tile" href="https://tv.apple.com/"><span class="badge beta">BETA</span><img src="icons/appletv.svg" alt=""><span class="name">Apple TV+</span></a>
-  <a class="tile" href="https://web.flow.com.ar/"><span class="badge ok">&#10003;</span><img src="icons/flow.svg" alt=""><span class="name">Flow</span></a>
-  <a class="tile" href="https://www.redbull.tv/epg"><span class="badge ok">&#10003;</span><img src="icons/redbull.svg" alt=""><span class="name">Red Bull TV</span></a>
-  <a class="tile" href="https://gradio.clothpath.com/"><span class="badge ok">&#10003;</span><img src="icons/gradio.png" alt=""><span class="name">Globe Radio</span></a>
-  <a class="tile" href="https://app.plex.tv/"><span class="badge ok">&#10003;</span><img src="icons/plex.png" alt=""><span class="name">Plex</span></a>
-  <a class="tile" href="iptv.html"><span class="badge ok">&#10003;</span><img src="icons/iptv.png" alt=""><span class="name">IPTV</span></a>
-
-  <!--
-
-
-
-  -->
-  
+<h1><svg aria-hidden="true" viewBox="30.5 25 53 58"><path fill="#ffc629" fill-rule="evenodd" d="M34.50,35.50Q34.50,29.00 40.21,32.10L74.79,50.90Q80.50,54.00 74.79,57.10L40.21,75.90Q34.50,79.00 34.50,72.50ZM39.00,49.64L39.00,58.36L49.00,57.31L49.00,50.69ZM54.00,51.22L54.00,56.78L61.50,55.99L61.50,52.01ZM65.50,52.42L65.50,55.58L70.50,55.05L70.50,52.95Z"/></svg>AA-STREAM</h1>
+<main>
+  <section>
+  <h2 data-t="video">Video and social</h2>
+  <div class="grid">
+    <a class="tile wide" href="https://www.youtube.com/"><img src="icons/youtube.png" alt=""><span class="name">YouTube</span></a>
+    <a class="tile" href="https://www.tiktok.com/"><img src="icons/tiktok.svg" alt=""><span class="name">TikTok</span></a>
+    <a class="tile" href="https://www.instagram.com/reels/"><img src="icons/instagram.svg" alt=""><span class="name">Instagram</span></a>
+    <a class="tile" href="https://www.facebook.com/watch/"><img src="icons/facebook.svg" alt=""><span class="name">Facebook</span></a>
+    <a class="tile" href="https://www.twitch.tv/"><img src="icons/twitch.svg" alt=""><span class="name">Twitch</span></a>
+  </div>
+  </section>
+  <section>
+  <h2 data-t="movies">Movies and series</h2>
+  <div class="grid">
+    <a class="tile" href="https://www.netflix.com/"><img src="icons/netflix.png" alt=""><span class="name">Netflix</span><span class="state bad">DRM error</span></a>
+    <a class="tile" href="https://www.disneyplus.com/"><img src="icons/disney.png" alt=""><span class="name">Disney+</span></a>
+    <a class="tile" href="https://www.primevideo.com/"><img src="icons/prime.png" alt=""><span class="name">Prime Video</span><span class="state">Beta</span></a>
+    <a class="tile" href="https://www.hbomax.com/"><img src="icons/hbomax.png" alt=""><span class="name">HBO Max</span><span class="state">Beta</span></a>
+    <a class="tile" href="https://www.paramountplus.com/"><img src="icons/paramount.png" alt=""><span class="name">Paramount+</span><span class="state">Beta</span></a>
+    <a class="tile" href="https://tv.apple.com/"><img src="icons/appletv.svg" alt=""><span class="name">Apple TV+</span><span class="state">Beta</span></a>
+    <a class="tile" href="https://www.directvgo.com/"><img src="icons/dtvgo.svg" alt=""><span class="name">DTV GO</span><span class="state">Beta</span></a>
+    <a class="tile" href="https://web.flow.com.ar/"><img src="icons/flow.svg" alt=""><span class="name">Flow</span></a>
+    <a class="tile" href="https://app.plex.tv/"><img src="icons/plex.png" alt=""><span class="name">Plex</span></a>
+  </div>
+  </section>
+  <section>
+  <h2 data-t="live">Live TV and radio</h2>
+  <div class="grid">
+    <a class="tile full" href="iptv.html"><img src="icons/iptv.png" alt=""><span class="name">IPTV</span></a>
+    <a class="tile" href="https://pluto.tv/watch/live-tv/"><img src="icons/pluto.svg" alt=""><span class="name">Pluto TV</span></a>
+    <a class="tile" href="https://www.redbull.tv/epg"><img src="icons/redbull.svg" alt=""><span class="name">Red Bull TV</span></a>
+    <a class="tile" href="https://gradio.clothpath.com/"><img src="icons/gradio.png" alt=""><span class="name">Globe Radio</span></a>
+  </div>
+  </section>
   <!--If scroll not Work, add url in: DOCUMENT_SCROLL_HOSTS-->
-  <!--TO TEST:-->
-  <a class="tile dev-only" href="https://web.stremio.com/"><span class="badge beta">Dev</span><img src="icons/stremio.png" alt=""><span class="name">Stremio</span></a>
-  <a class="tile dev-only" href="https://www.nowtv.com/"><span class="badge beta">Dev</span><img src="icons/web.svg" alt=""><span class="name">Now TV</span></a>
-  <a class="tile dev-only" href="https://tv.youtube.com/"><span class="badge beta">Dev</span><img src="icons/web.svg" alt=""><span class="name">YouTube TV</span></a>
-  <a class="tile dev-only" href="radio.html"><span class="badge beta">Dev</span><img src="icons/radio.png" alt=""><span class="name">Radio</span></a>
-
-  <!--DEV:-->
-  <a class="tile dev-only" href="https://shaka-player-demo.appspot.com/support.html"><span class="badge beta">Dev</span><img src="icons/web.svg" alt=""><span class="name">DRM Test</span></a>
-  <a class="tile dev-only" href="https://shaka-player-demo.appspot.com/demo/"><span class="badge beta">Dev</span><img src="icons/web.svg" alt=""><span class="name">Shaka Player</span></a>
-  <a class="tile dev-only" href="drm_diag.html"><span class="badge beta">Dev</span><img src="icons/web.svg" alt=""><span class="name">DRM Diag</span></a>
-
-
-
-</div>
+  <!-- Solo modo desarrollador: la app agrega la clase "dev" al body al cargar esta pagina (Offline.kt). -->
+  <section class="dev-only">
+  <h2 data-t="dev">Dev</h2>
+  <div class="grid">
+    <a class="tile" href="https://web.stremio.com/"><img src="icons/stremio.png" alt=""><span class="name">Stremio</span></a>
+    <a class="tile" href="https://www.nowtv.com/"><img src="icons/web.svg" alt=""><span class="name">Now TV</span></a>
+    <a class="tile" href="https://tv.youtube.com/"><img src="icons/web.svg" alt=""><span class="name">YouTube TV</span></a>
+    <a class="tile" href="radio.html"><img src="icons/radio.png" alt=""><span class="name">Radio</span></a>
+    <a class="tile" href="https://shaka-player-demo.appspot.com/support.html"><img src="icons/web.svg" alt=""><span class="name">DRM Test</span></a>
+    <a class="tile" href="https://shaka-player-demo.appspot.com/demo/"><img src="icons/web.svg" alt=""><span class="name">Shaka Player</span></a>
+    <a class="tile" href="drm_diag.html"><img src="icons/web.svg" alt=""><span class="name">DRM Diag</span></a>
+  </div>
+  </section>
+</main>
+<script>
+  const T = {
+    en: ["Video and social", "Movies and series", "Live TV and radio"],
+    es: ["Vídeo y redes", "Películas y series", "TV en vivo y radio"],
+    pt: ["Vídeo e redes sociais", "Filmes e séries", "TV ao vivo e rádio"],
+    fr: ["Vidéo et réseaux sociaux", "Films et séries", "TV en direct et radio"],
+    de: ["Video und Social Media", "Filme und Serien", "Live-TV und Radio"],
+    it: ["Video e social", "Film e serie", "TV in diretta e radio"],
+    pl: ["Wideo i społecznościowe", "Filmy i seriale", "TV na żywo i radio"],
+    ru: ["Видео и соцсети", "Фильмы и сериалы", "Эфир и радио"],
+    tr: ["Video ve sosyal medya", "Filmler ve diziler", "Canlı TV ve radyo"],
+    id: ["Video dan sosial", "Film dan serial", "TV langsung dan radio"],
+    ar: ["الفيديو والتواصل", "الأفلام والمسلسلات", "البث المباشر والراديو"]
+  };
+  const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  const code = lang === 'in' ? 'id' : T[lang] ? lang : 'en';
+  document.documentElement.lang = code;
+  if (code === 'ar') document.documentElement.dir = 'rtl';
+  ['video', 'movies', 'live'].forEach((k, i) => { document.querySelector('[data-t="' + k + '"]').textContent = T[code][i]; });
+</script>
 </body>
 </html>

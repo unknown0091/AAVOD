@@ -29,6 +29,23 @@ internal fun stripsUp(byArea: Boolean, pinned: Boolean, areaEverUp: Boolean, fil
 
 internal fun stripsJs(shown: Boolean) = "document.documentElement.classList.toggle('yta-strips',$shown)"
 
+// Lo que tapan la barra y los botones de Android Auto a cada lado (izquierda, arriba, derecha, abajo), medido desde el borde del WebView.
+// Sin datos, o si el area libre es menos de la mitad de la pantalla en algun sentido (una plantilla encima), no se reserva nada.
+internal fun safeInsets(bounds: List<Int>, stable: List<Int>?): List<Int> {
+    val none = listOf(0, 0, 0, 0)
+    val (l, t, r, b) = bounds
+    val (sl, st, sr, sb) = stable ?: return none
+    val insets = listOf(sl - l, st - t, r - sr, b - sb).map { it.coerceAtLeast(0) }
+    val w = r - l - insets[0] - insets[2]
+    val h = b - t - insets[1] - insets[3]
+    return if (w * 2 >= r - l && h * 2 >= b - t) insets else none
+}
+
+internal fun safeInsetsJs(insets: List<Int>, density: Float) =
+    "(()=>{const s=document.documentElement.style;" +
+        listOf("l", "t", "r", "b").zip(insets).joinToString("") { (side, px) -> "s.setProperty('--in-$side','${(px / density).toInt()}px');" } +
+        "})()"
+
 internal fun previousJs(hasPrevious: Boolean) = if (hasPrevious) JS_PREVIOUS else JS_RESTART
 
 internal fun endCountdownDue(ended: Boolean, autonav: Boolean?, endedForMs: Long) =

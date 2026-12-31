@@ -3,6 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
-        android:label="AA Video DEV"
+        android:label="AA-STREAM DEV"
         tools:replace="android:label" />
 </manifest>

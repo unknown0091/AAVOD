@@ -22,26 +22,36 @@ class SettingsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setTitle(R.string.settings)
-        actionBar?.setDisplayHomeAsUpEnabled(true)
-        // Con edge-to-edge forzado (targetSdk alto) la lista se dibuja bajo la barra de estado y la barra de accion: las primeras filas
-        // quedaban tapadas. Se compensa a mano, como en LoginActivity (barras del sistema + altura de la barra de accion).
-        val bar = obtainStyledAttributes(intArrayOf(android.R.attr.actionBarSize)).run { getDimensionPixelSize(0, 0).also { recycle() } }
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById<android.view.View>(android.R.id.content)) { v, insets ->
+        val column = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setBackgroundColor(UI_BG)
+            addView(uiText(context, 26f, 800, lines = 1).apply {
+                setText(R.string.settings)
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(dp(16), 0, dp(16), 0)
+            }, android.widget.LinearLayout.LayoutParams(-1, dp(60)))
+            addView(android.widget.FrameLayout(context).apply { id = R.id.settings_box },
+                android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(NavBar(context, onBack = null) { tab ->
+                if (tab != Tab.SETTINGS) {
+                    startActivity(Intent(this@SettingsActivity, LoginActivity::class.java).putExtra(EXTRA_TAB, tab.name)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                    finish()
+                }
+            }.apply { select(Tab.SETTINGS) })
+        }
+        setContentView(column)
+        // Con edge-to-edge forzado (targetSdk alto) la pantalla se dibuja bajo las barras del sistema: se compensa a mano, como en LoginActivity.
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(column) { v, insets ->
             val bars = insets.getInsets(
                 androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout(),
             )
-            v.setPadding(bars.left, bars.top + bar, bars.right, bars.bottom)
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             androidx.core.view.WindowInsetsCompat.CONSUMED
         }
         if (savedInstanceState == null) {
-            fragmentManager.beginTransaction().replace(android.R.id.content, Prefs()).commit()
+            fragmentManager.beginTransaction().replace(R.id.settings_box, Prefs()).commit()
         }
-    }
-
-    override fun onNavigateUp(): Boolean {
-        finish()
-        return true
     }
 
     class Prefs : android.preference.PreferenceFragment() {
@@ -54,6 +64,15 @@ class SettingsActivity : Activity() {
             devToast = android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_SHORT).also { it.show() }
         }
 
+        override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
+            super.onViewCreated(view, savedInstanceState)
+            view.findViewById<android.widget.ListView>(android.R.id.list)?.apply {
+                divider = null
+                setPadding(0, 0, 0, dp(16))
+                clipToPadding = false
+            }
+        }
+
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
             preferenceManager.sharedPreferencesName = "settings"
@@ -64,6 +83,7 @@ class SettingsActivity : Activity() {
             // mostrar el dialogo tras dos rechazos: en ese caso (o si estan bloqueadas en el sistema) abre los ajustes de la app.
             android.preference.Preference(ctx).apply {
                 key = "notifications"
+                layoutResource = R.layout.pref_row
                 order = -1
                 setTitle(R.string.notif_setting_title)
                 setSummary(R.string.notif_setting_summary)
@@ -88,10 +108,12 @@ class SettingsActivity : Activity() {
             }
             fun category(title: Int) = android.preference.PreferenceCategory(ctx).also {
                 it.setTitle(title)
+                it.layoutResource = R.layout.pref_category
                 screen.addPreference(it)
             }
             fun list(c: Choice) = android.preference.ListPreference(ctx).apply {
                 key = c.key
+                layoutResource = R.layout.pref_value
                 setTitle(c.title)
                 setDialogTitle(c.title)
                 entries = c.options.values.map { ctx.getString(it) }.toTypedArray()
@@ -102,6 +124,8 @@ class SettingsActivity : Activity() {
             }
             fun switch(f: Flag) = android.preference.SwitchPreference(ctx).apply {
                 key = f.key
+                layoutResource = R.layout.pref_row
+                widgetLayoutResource = R.layout.pref_switch
                 setTitle(f.title)
                 setDefaultValue(f.default)
                 if (f.key == "audioWhileMoving") setOnPreferenceChangeListener { _, on ->
@@ -114,9 +138,7 @@ class SettingsActivity : Activity() {
                 }
             }
 
-            val tint = ctx.obtainStyledAttributes(intArrayOf(android.R.attr.colorControlNormal)).run {
-                getColorStateList(0).also { recycle() }
-            }
+            val tint = android.content.res.ColorStateList.valueOf(UI_MUTED)
             PHONE_GROUPS.forEach { (title, keys) ->
                 category(title).apply {
                     keys.forEach { key ->
@@ -136,12 +158,15 @@ class SettingsActivity : Activity() {
             // Nombre de paquete (para ver si la app fue renombrada): solo con modo desarrollador, justo debajo de "Version".
             val pkgPref = android.preference.Preference(ctx).apply {
                 key = "package"
+                layoutResource = R.layout.pref_row
                 setTitle(R.string.dev_package_title)
                 summary = ctx.packageName
                 isSelectable = false
             }
             val devSwitch = android.preference.SwitchPreference(ctx).apply {
                 key = "developerMode"
+                layoutResource = R.layout.pref_row
+                widgetLayoutResource = R.layout.pref_switch
                 setTitle(R.string.dev_mode_title)
                 setSummary(R.string.dev_mode_summary)
                 setDefaultValue(false)
@@ -161,6 +186,7 @@ class SettingsActivity : Activity() {
             val version = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull().orEmpty()
             android.preference.Preference(ctx).apply {
                 key = "version"
+                layoutResource = R.layout.pref_value
                 setTitle(R.string.dev_version_title)
                 summary = version
                 setOnPreferenceClickListener {

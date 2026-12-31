@@ -28,6 +28,7 @@ internal open class OfflineRetry(ctx: Context, private val overlay: View) : WebV
     private val retry = Runnable { if (!released) web?.reload() }
     private val assets = androidx.webkit.WebViewAssetLoader.Builder()
         .addPathHandler("/assets/", androidx.webkit.WebViewAssetLoader.AssetsPathHandler(ctx))
+        .addPathHandler("/res/", androidx.webkit.WebViewAssetLoader.ResourcesPathHandler(ctx))
         .build()
     private val connectivity = ctx.getSystemService(android.net.ConnectivityManager::class.java)
     private val network = object : android.net.ConnectivityManager.NetworkCallback() {
@@ -244,7 +245,7 @@ internal open class OfflineRetry(ctx: Context, private val overlay: View) : WebV
 
 internal fun offlineView(ctx: Context, car: Boolean = false): View = FrameLayout(ctx).apply {
     val dp = ctx.resources.displayMetrics.density
-    setBackgroundColor(android.graphics.Color.BLACK)
+    setBackgroundColor(UI_BG)
     visibility = View.GONE
     isClickable = true
     addView(android.widget.ScrollView(ctx).apply {
@@ -255,24 +256,26 @@ internal fun offlineView(ctx: Context, car: Boolean = false): View = FrameLayout
             setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), (8 * dp).toInt())
             addView(android.widget.ImageView(ctx).apply {
                 setImageResource(R.drawable.ic_wifi_off)
-                imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+                imageTintList = android.content.res.ColorStateList.valueOf(UI_ACCENT)
                 setPadding(0, 0, 0, (16 * dp).toInt())
             }, if (car) android.widget.LinearLayout.LayoutParams((72 * dp).toInt(), (88 * dp).toInt())
             else android.widget.LinearLayout.LayoutParams((56 * dp).toInt(), (72 * dp).toInt()))
             if (!car) addView(android.widget.ProgressBar(ctx).apply {
                 isIndeterminate = true
-                indeterminateTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+                indeterminateTintList = android.content.res.ColorStateList.valueOf(UI_ACCENT)
             })
             addView(android.widget.TextView(ctx).apply {
                 setText(R.string.offline_retrying)
-                setTextColor(android.graphics.Color.WHITE)
+                setTextColor(UI_FG)
+                typeface = ctx.uiFont(700)
                 textSize = if (car) 24f else 20f
                 gravity = android.view.Gravity.CENTER
                 setPadding(0, (24 * dp).toInt(), 0, 0)
             }, android.widget.LinearLayout.LayoutParams(-2, -2))
             addView(android.widget.TextView(ctx).apply {
                 setText(R.string.offline_hint)
-                setTextColor(0xB3FFFFFF.toInt())
+                setTextColor(UI_MUTED)
+                typeface = ctx.uiFont(400)
                 textSize = if (car) 20f else 16f
                 gravity = android.view.Gravity.CENTER
                 setPadding(0, (8 * dp).toInt(), 0, 0)

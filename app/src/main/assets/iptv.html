@@ -5,51 +5,88 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IPTV</title>
 <style>
-  :root { color-scheme: light dark; --bg: #fff; --fg: #111; --tile: #eceff1; --tile-active: #cfd8dc; --mut: #607d8b; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #000; --fg: #fff; --tile: #1f1f1f; --tile-active: #333; --mut: #90a4ae; } }
-  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: sans-serif; }
-  body { padding: 12px 16px 24px; box-sizing: border-box; }
-  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-  button { font: inherit; border: 0; border-radius: 14px; background: var(--tile); color: var(--fg); padding: 14px 18px; font-size: 18px; font-weight: bold; }
-  button:active { background: var(--tile-active); }
-  .count { color: var(--mut); font-size: 16px; }
-  .row { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 8px 12px; margin-bottom: 8px; border-radius: 14px; background: var(--tile); }
-  .row:active { background: var(--tile-active); }
-  .row img, .row .ph { width: 56px; height: 56px; flex: none; object-fit: contain; border-radius: 8px; }
-  .row .n { font-size: 20px; font-weight: bold; }
+  @font-face { font-family: Overpass; src: url("/res/font/overpass_var.ttf"); font-weight: 100 900; }
+  :root {
+    color-scheme: dark;
+    --bg: #111417; --tile: #1c2126; --raised: #2a3138; --line: #3a424b; --fg: #f4f6f7; --mut: #aab4be; --accent: #ffc629; --ink: #17140a;
+    /* Auto: margenes que tapan la barra lateral y los botones de Android Auto. Los pone la app (ScreenRules.kt: safeInsetsJs). */
+    --in-l: 0px; --in-t: 0px; --in-r: 0px; --in-b: 0px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: Overpass, sans-serif; }
+  body { padding: 0 16px 24px; }
+  h1 { margin: 0; height: 60px; display: flex; align-items: center; font-size: 26px; font-weight: 800; }
+  button { font: inherit; color: var(--fg); border: 0; border-radius: 12px; background: var(--tile); }
+  button:active { background: var(--raised); }
+  .bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .bar button { position: relative; min-width: 0; min-height: 60px; padding: 8px 36px 8px 14px; text-align: start; font-size: 17px; line-height: 1.25; font-weight: 700; }
+  .bar button::after { content: ""; position: absolute; inset-inline-end: 16px; top: 50%; width: 9px; height: 9px; margin-top: -8px; border: solid var(--fg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .bar small { display: block; font-size: 13px; font-weight: 400; color: var(--mut); }
+  .bar b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; }
+  .count { grid-column: 1 / -1; color: var(--mut); font-size: 14px; }
+  .count:empty { display: none; }
+  .row { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 8px 0; border-bottom: 1px solid var(--line); scroll-margin: calc(var(--in-t) + 12px) 0; }
+  .row:active { background: var(--tile); }
+  .row img, .row .ph { width: 48px; height: 48px; flex: none; object-fit: contain; border-radius: 8px; background: var(--raised); }
+  .row .n { font-size: 18px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
   .row .c { font-size: 14px; color: var(--mut); }
   .row .t { flex: 1; min-width: 0; }
-  .star { flex: none; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: var(--mut); border-radius: 12px; }
-  .star.on { color: #ffc107; }
-  .del { flex: none; min-width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #e53935; border-radius: 12px; }
+  .star, .del { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+  .star { font-size: 30px; color: var(--mut); }
+  .star.on { color: var(--accent); }
+  .del { font-size: 20px; color: #ff9c8f; }
   #add { display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   #add.on { display: flex; }
-  #add input { flex: 1 1 200px; font: inherit; font-size: 18px; padding: 12px; border-radius: 12px; border: 1px solid var(--mut); background: var(--bg); color: var(--fg); }
+  #add button { min-height: 52px; padding: 0 24px; background: var(--accent); color: var(--ink); font-size: 17px; font-weight: 800; }
+  input { font: inherit; font-size: 17px; min-height: 52px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--fg); }
+  input:focus { outline: 0; border-color: var(--accent); }
+  input::placeholder { color: var(--mut); }
+  #add input { flex: 1 1 200px; }
   body.picking #add, body.picking #search { display: none; }
   #search { display: none; margin-bottom: 12px; }
   #search.on { display: block; }
-  #search input { width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; padding: 12px; border-radius: 12px; border: 1px solid var(--mut); background: var(--bg); color: var(--fg); }
+  #search input { width: 100%; }
   body.vw #bl, body.vw #bc, body.vw #bg { display: none; }
-  #player { position: fixed; inset: 0; background: var(--bg); overflow: auto; padding: 16px; box-sizing: border-box; display: none; }
-  #player.on { display: block; }
   #picker { display: none; }
   body.picking #picker { display: block; }
   body.picking .bar, body.picking #list, body.picking #msg, body.picking #sentinel { display: none; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
-  .grid button { min-height: 90px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .grid button { min-height: 80px; padding: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 17px; font-weight: 700; }
   .grid small { color: var(--mut); font-weight: normal; font-size: 14px; }
-  #player { padding: 0; background: #000; overflow: hidden; }
+  #player { position: fixed; inset: 0; display: none; padding: 0; background: #000; overflow: hidden; z-index: 3; }
+  #player.on { display: block; }
   #player video { width: 100%; height: 100%; background: #000; }
-  #pbar { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 8px; align-items: center; z-index: 2; }
-  #pname { color: #fff; text-shadow: 0 0 4px #000; font-weight: bold; flex: 1; }
-  #msg { padding: 24px; color: var(--mut); font-size: 18px; }
-  #hint { display: none; margin-top: 16px; padding: 12px 16px; border-radius: 14px; background: var(--tile); color: var(--mut); font-size: 15px; text-align: center; }
+  #pbar { position: absolute; top: 12px; left: calc(var(--in-l) + 16px); right: 16px; display: flex; gap: 8px; align-items: center; z-index: 2; }
+  #pname { color: #fff; text-shadow: 0 0 4px #000; font-size: 18px; font-weight: 700; flex: 1; }
+  #msg { color: var(--mut); font-size: 17px; }
+  #msg:not(:empty) { padding: 24px 0; }
+  #hint { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--tile); color: var(--mut); font-size: 15px; line-height: 1.4; }
   body.hint #hint { display: block; }
   body.picking #hint { display: none; }
+  /* Volver: solo en el telefono (el auto ya tiene su boton). */
+  .back { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  #pb { background: rgba(17, 20, 23, .8); color: #fff; }
+  #hb { display: none; margin-inline-end: 12px; }
+  body.picking #hb { display: flex; }
+  html.car .back { display: none !important; }
   html.yta-strips body { padding-bottom: 110px; }
+
+  /* Auto: dentro del area que Android Auto deja libre. */
+  html.car body { padding: calc(var(--in-t) + 12px) calc(var(--in-r) + 16px) calc(var(--in-b) + 16px) calc(var(--in-l) + 16px); }
+  html.car h1 { display: none; }
+  html.car .bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.car #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+  html.car .row { min-height: 84px; padding: 8px 8px 8px 16px; border: 0; border-radius: 16px; background: var(--tile); }
+  html.car .row:active { background: var(--raised); }
+  html.car .star { width: 68px; height: 68px; font-size: 36px; }
 </style>
+<script>
+  // El puente "iptv" dice si es el telefono (canAdd) o el auto.
+  try { if (!iptv.canAdd()) document.documentElement.classList.add('car'); } catch (e) {}
+</script>
 </head>
 <body>
+<h1><button class="back" id="hb" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><span id="ht">Live TV</span></h1>
 <div class="bar"><button id="bv"></button><button id="bl"></button><button id="bc"></button><button id="bg"></button><span class="count" id="count"></span></div>
 <div id="add"><input id="an" placeholder="Name (optional)"><input id="au" placeholder="Stream URL (https://...m3u8)" inputmode="url"><button id="asave">Save</button></div>
 <div id="search"><input id="q" type="search" placeholder="Search channels (ignores filters)"></div>
@@ -58,7 +95,7 @@
 <div id="sentinel"></div>
 <div id="hint"></div>
 <div id="picker"><div class="grid" id="pgrid"></div></div>
-<div id="player"><div id="pbar"><span id="pname"></span></div><video id="v" controls autoplay playsinline></video></div>
+<div id="player"><div id="pbar"><button class="back" id="pb" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><span id="pname"></span></div><video id="v" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" controls autoplay playsinline></video></div>
 <script>
 const L2 = { es: 'spa', en: 'eng', pt: 'por', fr: 'fra', de: 'deu', it: 'ita', ru: 'rus', ar: 'ara', hi: 'hin', zh: 'zho', ro: 'ron', tr: 'tur',
   pl: 'pol', nl: 'nld', ja: 'jpn', ko: 'kor', uk: 'ukr', el: 'ell', he: 'heb', id: 'ind', sv: 'swe', hu: 'hun', cs: 'ces', bg: 'bul',
@@ -79,7 +116,7 @@ function nameOf(kind) {
   const it = meta[KINDS[kind][0]].find(x => x.c === v);
   return it ? it.n : v;
 }
-function labels() { for (const k in KINDS) $(KINDS[k][1]).textContent = KINDS[k][2] + ': ' + nameOf(k) + ' \u25BE'; }
+function labels() { for (const k in KINDS) $(KINDS[k][1]).innerHTML = '<small>' + KINDS[k][2] + '</small><b>' + esc(nameOf(k)) + '</b>'; }
 
 function defaults() {
   const s = localStorage.getItem('iptvFilters');
@@ -136,6 +173,7 @@ function pick(kind) {
   $('pgrid').dataset.kind = kind;
   savedY = window.scrollY;
   document.body.classList.add('picking');
+  $('ht').textContent = KINDS[kind][2];
   window.scrollTo(0, 0);
 }
 for (const k in KINDS) $(KINDS[k][1]).addEventListener('click', () => pick(k));
@@ -187,6 +225,7 @@ function stopPlayer() {
 }
 function closePicker() {
   document.body.classList.remove('picking');
+  $('ht').textContent = 'Live TV';
   window.scrollTo(0, savedY);
 }
 // La app llama a estas funciones: atras cierra el video o el selector (devuelve true si hizo algo; si no, la app navega normal)
@@ -196,6 +235,7 @@ function iptvBack() {
   if (document.body.classList.contains('picking')) { closePicker(); return true; }
   return false;
 }
+for (const b of ['hb', 'pb']) $(b).addEventListener('click', iptvBack);
 function iptvStep(d) {
   if (!cur) return false;
   let rows = [...$('list').querySelectorAll('.row')];
@@ -224,10 +264,10 @@ if (!meta || !meta.languages) $('msg').textContent = 'Could not open the channel
 else {
   defaults();
   reload();
-  // Reconexion del auto: la app recarga esta URL sin referrer y, si habia un canal en curso, se retoma. Desde la home (con referrer) no.
+  // Reconexion del auto: la app recarga esta URL sin referrer y, si habia un canal en curso, se retoma. Desde la home (con referrer) o la barra del telefono (#new) no.
   try {
     const now = JSON.parse(localStorage.getItem('iptvNow') || 'null');
-    if (now && !document.referrer) play(now.i, now.n);
+    if (now && !document.referrer && location.hash !== '#new') play(now.i, now.n);
     else localStorage.removeItem('iptvNow');
   } catch (e) { localStorage.removeItem('iptvNow'); }
 }

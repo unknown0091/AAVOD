@@ -21,7 +21,7 @@ internal class GestureHint(ctx: Context, private val ui: Handler) {
                     gravity = android.view.Gravity.CENTER_VERTICAL
                     addView(android.widget.ImageView(ctx).apply {
                         setImageResource(icon)
-                        imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+                        imageTintList = android.content.res.ColorStateList.valueOf(UI_ACCENT)
                     }, android.widget.LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(16) })
                     addView(android.widget.LinearLayout(ctx).apply {
                         orientation = android.widget.LinearLayout.VERTICAL
@@ -29,13 +29,14 @@ internal class GestureHint(ctx: Context, private val ui: Handler) {
                             setText(title)
                             setTextColor(android.graphics.Color.WHITE)
                             textSize = 20f
-                            typeface = android.graphics.Typeface.DEFAULT_BOLD
+                            typeface = ctx.uiFont(700)
                             maxLines = 1
                             ellipsize = android.text.TextUtils.TruncateAt.END
                         })
                         addView(android.widget.TextView(ctx).apply {
                             setText(text)
-                            setTextColor(0xB3FFFFFF.toInt())
+                            setTextColor(UI_MUTED)
+                            typeface = ctx.uiFont(400)
                             textSize = 20f
                             maxLines = 1
                             ellipsize = android.text.TextUtils.TruncateAt.END
