@@ -11,19 +11,18 @@ Sites on the home page: YouTube, Netflix, Disney+, Prime Video, HBO Max, Paramou
 
 ## Installation
 
-Install the app with AAAI:
+Download the APK on the phone: https://autodashos.com/aa-stream
 
-https://github.com/pablosguajardo/AAAI/releases
+1. Open the APK and install it. If Google Play Protect stops it, tap **Scan app**, or **More details** and then **Install without scanning**.
+2. Open AA-STREAM, accept the safety notice and tap **Enable for Android Auto**.
+3. The first time, tap **Settings** and turn on **Allow from this source**. Then tap **Update**.
+4. When the message at the top is gone, the app is ready. Sign in to your sites and connect the phone to the car.
 
-The phone app checks how it was installed. If it was not installed with AAAI, it shows a warning and a notification when the car connects, with a button that opens the AAAI releases page.
+<img src="img/screenshots/install-play-protect.png" alt="Google Play Protect message" width="240"> <img src="img/screenshots/install-enable.png" alt="Enable for Android Auto button" width="240"> <img src="img/screenshots/install-allow.png" alt="Allow from this source" width="240">
 
-### Step by Step:
-<img src="https://raw.githubusercontent.com/pablosguajardo/AAVOD/refs/heads/master/img/screenshots/AAAI_1.jpg" alt="App1" width="250"><img src="https://raw.githubusercontent.com/pablosguajardo/AAVOD/refs/heads/master/img/screenshots/AAAI_2.jpg" alt="App2" width="250"><img src="https://raw.githubusercontent.com/pablosguajardo/AAVOD/refs/heads/master/img/screenshots/AAAI_3.jpg" alt="App3" width="250">
+<img src="img/screenshots/install-update.png" alt="Update this app?" width="240"> <img src="img/screenshots/install-ready.png" alt="AA-STREAM ready" width="240">
 
-<img src="https://raw.githubusercontent.com/pablosguajardo/AAVOD/refs/heads/master/img/screenshots/AAAI_4.jpg" alt="App4" width="250"><img src="https://raw.githubusercontent.com/pablosguajardo/AAVOD/refs/heads/master/img/screenshots/AAAI_5.jpg" alt="App5" width="250"><img src="https://raw.githubusercontent.com/pablosguajardo/AAVOD/refs/heads/master/img/screenshots/AAAI_6.jpg" alt="App6" width="250">
-
-<img src="https://raw.githubusercontent.com/pablosguajardo/AAVOD/refs/heads/master/img/screenshots/AAAI_7.jpg" alt="App7" width="250"><img src="https://raw.githubusercontent.com/pablosguajardo/AAVOD/refs/heads/master/img/screenshots/AAAI_8.jpg" alt="App8" width="250">
-
+Android Auto shows the video only when the app has the install record it checks for. **Enable for Android Auto** installs the same APK again with that record; sign-ins and settings are kept. If the app was installed another way, it shows a warning on the phone and a notification when the car connects. After installing a new version, tap the button again if the warning is back.
 
 Requires Android 10 or newer (API 29).
 
