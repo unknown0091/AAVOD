@@ -12,3 +12,7 @@ extras/iptv/raw/
 extras/iptv/out/
 extras/logs/
 
+
+# Firma de release: NUNCA subirla
+keystore.properties
+*.jks

@@ -1,6 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+// Clave de release (fuera del repo). Sin ella el APK de release sale sin firmar: nunca firmarlo con otra, porque el id del telefono
+// (License.kt) depende de la firma y se perderian las activaciones.
+val keystore = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -20,9 +28,17 @@ android {
         base.archivesName = "AA-STREAM-" + versionName
     }
     buildFeatures { buildConfig = true }
+    signingConfigs {
+        if (keystore.containsKey("storeFile")) create("release") {
+            storeFile = file(keystore.getProperty("storeFile"))
+            storePassword = keystore.getProperty("storePassword")
+            keyAlias = keystore.getProperty("keyAlias")
+            keyPassword = keystore.getProperty("keyPassword")
+        }
+    }
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {

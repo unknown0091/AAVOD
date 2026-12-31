@@ -14,11 +14,6 @@ class InstallCheckTest {
     }
 
     @Test
-    fun `INST-02 the button goes to AAAI releases`() {
-        assertEquals("https://github.com/pablosguajardo/AAAI/releases", AAAI_RELEASES)
-    }
-
-    @Test
     fun `INST-03 notifies only when Android Auto connects with a warning`() {
         assertTrue(notifyInstall("com.google.android.projection.gearhead", warning = true))
         assertFalse(notifyInstall("com.google.android.projection.gearhead", warning = false))
@@ -41,7 +36,7 @@ class InstallCheckTest {
     }
 
     @Test
-    fun `INST-08 the warning asks to reinstall with AAAI`() {
+    fun `INST-08 the warning asks to enable for Android Auto`() {
         assertEquals(R.string.install_title to R.string.install_text, installTexts())
     }
 
@@ -74,5 +69,12 @@ class InstallCheckTest {
     fun `SHELL-05 with no requester known only the installer counts`() {
         assertFalse(installWarning("com.android.vending", updatedAt = 100, ignoredAt = 0, requester = null))
         assertTrue(installWarning("com.google.android.packageinstaller", updatedAt = 100, ignoredAt = 0, requester = null))
+    }
+
+    @Test
+    fun selfReinstallOnlyWithASingleApk() {
+        assertTrue(canSelfReinstall(null))
+        assertTrue(canSelfReinstall(emptyArray()))
+        assertFalse(canSelfReinstall(arrayOf("/data/app/split_config.apk")))
     }
 }

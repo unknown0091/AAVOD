@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 class LicenseActivity : Activity() {
     private var typed = ""
     private var busy = false
+    private var wasLocked = false
     private var message: Pair<String, Int>? = null
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -21,8 +22,20 @@ class LicenseActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         typed = savedInstanceState?.getString("key").orEmpty()
-        License.sync(this)
+        wasLocked = License.locked(this)
         show()
+    }
+
+    // El servidor puede decir que la prueba no habia terminado (reloj del telefono mal puesto): se vuelve a la app.
+    override fun onResume() {
+        super.onResume()
+        License.onChanged = { if (wasLocked && License.email(this) == null && !License.locked(this)) openApp() }
+        License.sync(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        License.onChanged = null
     }
 
     override fun onSaveInstanceState(out: Bundle) {

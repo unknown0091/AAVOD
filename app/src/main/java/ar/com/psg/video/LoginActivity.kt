@@ -277,17 +277,12 @@ class LoginActivity : Activity() {
                 setText(text)
                 setTextColor(UI_MUTED)
             })
-            addView(android.widget.Button(context, null, android.R.attr.borderlessButtonStyle).apply {
-                setText(R.string.install_open_aaai)
-                setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(AAAI_RELEASES))) }
-                setPadding(0, 0, 0, 0)
-                gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+            if (canSelfReinstallNow()) addView(android.widget.Button(context).apply {
+                setText(R.string.install_enable)
+                setOnClickListener { enableForCar(this) }
                 isAllCaps = false
                 typeface = uiFont(700)
-                setTextColor(UI_ACCENT)
-                minWidth = 0
-                minimumWidth = 0
-            })
+            }, android.widget.LinearLayout.LayoutParams(-2, -2))
         }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
         addView(android.widget.ImageButton(context).apply {
             setImageResource(R.drawable.ic_close)
@@ -303,6 +298,21 @@ class LoginActivity : Activity() {
                 checkSignIn()
             }
         })
+    }
+
+    private fun enableForCar(button: View) {
+        button.isEnabled = false
+        thread {
+            val apk = runCatching { copyOwnApk() }
+            runOnUiThread {
+                button.isEnabled = true
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                apk.mapCatching { openReinstall(it) }.onFailure {
+                    android.util.Log.w("AAVODinstall", "self reinstall failed", it)
+                    android.widget.Toast.makeText(this, R.string.install_enable_failed, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     private fun signInBanner() = android.widget.LinearLayout(this).apply {
