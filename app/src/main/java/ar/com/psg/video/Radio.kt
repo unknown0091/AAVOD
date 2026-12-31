@@ -49,7 +49,7 @@ internal fun radioToResume(ctx: Context): Triple<String, String, String>? =
 internal fun startRadioFromKey(ctx: Context): Boolean {
     val lastIsRadio = lastWasRadio(ctx)
     android.util.Log.d(RADIO_TAG, "startRadioFromKey carLink=${carLink != null} lastIsRadio=$lastIsRadio station=${radioStation(ctx)?.second}")
-    if (carLink != null || !lastIsRadio || radioStation(ctx) == null) return false
+    if (carLink != null || !lastIsRadio || radioStation(ctx) == null || License.locked(ctx)) return false
     prefs(ctx).edit().putBoolean("radioPlaying", true).apply()
     runCatching { ctx.startForegroundService(Intent(ctx, RadioService::class.java)) }
         .onFailure { android.util.Log.d(RADIO_TAG, "no se pudo iniciar el servicio: $it") }
@@ -58,7 +58,7 @@ internal fun startRadioFromKey(ctx: Context): Boolean {
 
 internal fun startRadioIfWasPlaying(ctx: Context) {
     android.util.Log.d(RADIO_TAG, "startRadioIfWasPlaying carLink=${carLink != null} toResume=${radioToResume(ctx)?.second}")
-    if (carLink != null || radioToResume(ctx) == null) return
+    if (carLink != null || radioToResume(ctx) == null || License.locked(ctx)) return
     runCatching { ctx.startForegroundService(Intent(ctx, RadioService::class.java)) }
         .onFailure { android.util.Log.d(RADIO_TAG, "no se pudo iniciar el servicio: $it") }
 }

@@ -96,6 +96,7 @@
     <string name="flag_settings_everywhere">Afficher le bouton des réglages hors de l\'accueil</string>
     <string name="summary_settings_everywhere">Désactivé, le bouton des réglages n\'apparaît que sur l\'écran d\'accueil</string>
     <string name="summary_resume_on_reconnect">Quand la voiture redémarre, la vidéo reprend là où elle s\'était arrêtée. Désactivé, la page d\'accueil s\'ouvre.</string>
+    <string name="nav_access_ask">Pour l\'utiliser, autorisez AA-STREAM à accéder aux notifications sur l\'écran suivant.</string>
     <string name="nav_access_needed">Autorisez l\'accès aux notifications sur le téléphone : Paramètres de AA-STREAM &gt; Navigation à l\'écran</string>
     <string name="offline_hint">Vérifiez les données mobiles ou le Wi-Fi du téléphone</string>
     <string name="previous">Précédent</string>
@@ -107,4 +108,25 @@
     <string name="press_back_again">Appuyez de nouveau sur retour pour quitter</string>
     <string name="live_tv">TV en direct</string>
     <string name="group_car_buttons">Boutons sur l\'écran de la voiture</string>
+    <string name="license_title">Activer AA-STREAM</string>
+    <string name="license_over">Vos 24 heures gratuites sont terminées</string>
+    <string name="license_trial">Essai gratuit : %1$d h restantes</string>
+    <string name="license_text">Payez %1$s une seule fois et utilisez AA-STREAM sur ce téléphone pour toujours. Sans abonnement.</string>
+    <string name="license_buy">Acheter pour %1$s</string>
+    <string name="license_key">Clé de licence</string>
+    <string name="license_key_hint">Dodo Payments vous envoie la clé par e-mail dès le paiement. Collez-la ici.</string>
+    <string name="license_activate">Activer</string>
+    <string name="license_working">Vérification de la clé…</string>
+    <string name="license_active">AA-STREAM est activée</string>
+    <string name="license_active_text">Ce téléphone est activé pour %1$s.</string>
+    <string name="license_phone">ID du téléphone : %1$s</string>
+    <string name="license_error_key">Cette clé n\'est pas valide. Copiez-la à nouveau depuis l\'e-mail.</string>
+    <string name="license_error_product">Cette clé est celle d\'un autre produit.</string>
+    <string name="license_error_inactive">Cette clé n\'est plus active. Elle a peut-être été remboursée.</string>
+    <string name="license_error_phone">Cette clé est déjà utilisée sur un autre téléphone. Contactez l\'assistance pour la transférer.</string>
+    <string name="license_error_wait">Trop d\'essais. Attendez 10 minutes et réessayez.</string>
+    <string name="license_error_network">Pas de connexion. Vérifiez votre accès à Internet et réessayez.</string>
+    <string name="license_error_server">Le serveur n\'a pas répondu. Réessayez dans quelques minutes.</string>
+    <string name="license_car">Ouvrez AA-STREAM sur le téléphone pour l\'acheter une seule fois pour %1$s ou saisir votre clé de licence.</string>
+    <string name="license_check">Vérifier à nouveau</string>
 </resources>

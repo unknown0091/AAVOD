@@ -25,7 +25,10 @@ class VideoCarAppService : CarAppService() {
     override fun onCreateSession() = object : Session() {
         init { if (notifyOnSession(applicationContext.installWarningNow())) applicationContext.notifyWrongInstall() }
 
-        override fun onCreateScreen(intent: Intent): Screen = PlayerScreen(carContext)
+        override fun onCreateScreen(intent: Intent): Screen {
+            License.sync(applicationContext)
+            return PlayerScreen(carContext)
+        }
     }
 }
 

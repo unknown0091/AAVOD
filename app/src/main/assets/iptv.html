@@ -258,6 +258,14 @@ async function load() {
   v.play().catch(() => {});
   wait = setTimeout(() => { if (cur && v.readyState < 2) tryNext(); }, WAIT_MS);
 }
+// Emision congelada a mitad: el reproductor no avisa. Si no avanza en STALL_MS se recarga y vuelve al directo.
+const STALL_MS = 10000;
+let lastT = 0, lastMove = 0;
+setInterval(() => {
+  const v = $('v'), now = Date.now();
+  if (!cur || v.paused || !v.currentTime || v.currentTime !== lastT || !navigator.onLine) { lastT = v.currentTime; lastMove = now; return; }
+  if (now - lastMove >= STALL_MS) { lastMove = now; load(); }
+}, 1000);
 function tryNext() {
   if (!cur) return;
   clearTimeout(wait);

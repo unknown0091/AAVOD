@@ -15,7 +15,7 @@ import java.net.URL
 import org.json.JSONObject
 import kotlin.concurrent.thread
 
-private const val RELEASES_API = "https://api.github.com/repos/pablosguajardo/AAVOD/releases/latest"
+private const val RELEASES_API = "https://autodashos.com/aa-stream.json"
 
 internal fun isNewer(tag: String, current: String): Boolean {
     fun parts(v: String) = v.trim().trimStart('v', 'V').split('.').map { p -> p.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
@@ -218,13 +218,31 @@ class LoginActivity : Activity() {
         checkSignIn()
         if (safetyPending(prefs(this))) showSafety()
         if (savedInstanceState == null) {
+            License.sync(this)
             checkUpdate()
             if (flag(this, "audioWhileMoving")) requestLocation()
         }
     }
 
+    private val licenseTick = Runnable { checkLicense() }
+
+    // Al terminar la prueba gratis esta pantalla se cierra y queda la de activar.
+    private fun checkLicense(): Boolean {
+        root?.removeCallbacks(licenseTick)
+        if (isFinishing) return true
+        if (License.locked(this)) {
+            startActivity(Intent(this, LicenseActivity::class.java))
+            finish()
+            return true
+        }
+        if (License.email(this) == null) root?.postDelayed(licenseTick, License.trialLeft(this) + 1000)
+        return false
+    }
+
     override fun onResume() {
         super.onResume()
+        License.onChanged = { checkLicense() }
+        if (checkLicense()) return
         installBanner?.let { old ->
             val parent = old.parent as? android.view.ViewGroup ?: return@let
             val at = parent.indexOfChild(old)
@@ -233,6 +251,7 @@ class LoginActivity : Activity() {
         }
         web?.let { client?.applyDeveloperHome(it) }
         checkSignIn()
+        askNavAccess()
     }
 
     private fun installBanner() = android.widget.LinearLayout(this).apply {
@@ -392,6 +411,27 @@ class LoginActivity : Activity() {
         safety?.let { root?.removeView(it) }
         safety = null
         page?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        askNavAccess()
+    }
+
+    private var navDialog: android.app.AlertDialog? = null
+
+    private fun askNavAccess() {
+        val p = prefs(this)
+        if (safety != null || navDialog != null || !navAskPending(p, navAccess())) return
+        navDialog = android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.flag_nav_overlay)
+            .setMessage(getString(R.string.summary_nav_overlay) + ".\n\n" + getString(R.string.nav_access_ask))
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                setFlag(p, "navOverlay", true)
+                openNavAccess()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .setOnDismissListener {
+                p.edit().putBoolean("navAsked", true).apply()
+                navDialog = null
+            }
+            .show()
     }
 
     private fun openRemote() {
@@ -413,7 +453,7 @@ class LoginActivity : Activity() {
             JSONObject(URL(RELEASES_API).openStream().bufferedReader().use { it.readText() })
         }.getOrNull() ?: return@thread
         val tag = release.optString("tag_name")
-        val page = release.optString("html_url").takeIf { it.startsWith("https://github.com/") } ?: return@thread
+        val page = release.optString("html_url").takeIf { it.startsWith("https://autodashos.com/") } ?: return@thread
         val current = packageManager.getPackageInfo(packageName, 0).versionName ?: return@thread
         if (!isNewer(tag, current) || prefs(this).getString("skippedUpdate", null) == tag) return@thread
         runOnUiThread {
@@ -437,6 +477,8 @@ class LoginActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        License.onChanged = null
+        root?.removeCallbacks(licenseTick)
         CookieManager.getInstance().flush()
         carLink?.reload()
     }

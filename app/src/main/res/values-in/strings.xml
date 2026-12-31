@@ -96,6 +96,7 @@
     <string name="flag_settings_everywhere">Tampilkan tombol pengaturan di luar beranda</string>
     <string name="summary_settings_everywhere">Jika nonaktif, tombol pengaturan hanya muncul di layar beranda</string>
     <string name="summary_resume_on_reconnect">Saat mobil dinyalakan lagi, video berlanjut dari posisi terakhir. Nonaktif, halaman beranda yang terbuka.</string>
+    <string name="nav_access_ask">Untuk menggunakannya, izinkan AA-STREAM mengakses notifikasi di layar berikutnya.</string>
     <string name="nav_access_needed">Izinkan akses notifikasi di ponsel: Setelan AA-STREAM &gt; Navigasi di layar</string>
     <string name="offline_hint">Periksa data seluler atau Wi-Fi ponsel</string>
     <string name="previous">Sebelumnya</string>
@@ -107,4 +108,25 @@
     <string name="press_back_again">Tekan kembali sekali lagi untuk keluar</string>
     <string name="live_tv">TV langsung</string>
     <string name="group_car_buttons">Tombol di layar mobil</string>
+    <string name="license_title">Aktifkan AA-STREAM</string>
+    <string name="license_over">24 jam gratis Anda sudah habis</string>
+    <string name="license_trial">Uji coba gratis: sisa %1$d jam</string>
+    <string name="license_text">Bayar %1$s sekali dan pakai AA-STREAM di ponsel ini selamanya. Tanpa langganan.</string>
+    <string name="license_buy">Beli seharga %1$s</string>
+    <string name="license_key">Kunci lisensi</string>
+    <string name="license_key_hint">Dodo Payments mengirim kunci lewat email segera setelah Anda membayar. Tempel di sini.</string>
+    <string name="license_activate">Aktifkan</string>
+    <string name="license_working">Memeriksa kunci…</string>
+    <string name="license_active">AA-STREAM sudah aktif</string>
+    <string name="license_active_text">Ponsel ini diaktifkan untuk %1$s.</string>
+    <string name="license_phone">ID ponsel: %1$s</string>
+    <string name="license_error_key">Kunci itu tidak valid. Salin lagi dari email.</string>
+    <string name="license_error_product">Kunci itu untuk produk lain.</string>
+    <string name="license_error_inactive">Kunci ini sudah tidak aktif. Mungkin sudah dikembalikan dananya.</string>
+    <string name="license_error_phone">Kunci ini sudah dipakai di ponsel lain. Hubungi dukungan untuk memindahkannya.</string>
+    <string name="license_error_wait">Terlalu banyak percobaan. Tunggu 10 menit lalu coba lagi.</string>
+    <string name="license_error_network">Tidak ada koneksi. Periksa internet Anda lalu coba lagi.</string>
+    <string name="license_error_server">Server tidak menjawab. Coba lagi beberapa menit lagi.</string>
+    <string name="license_car">Buka AA-STREAM di ponsel untuk membelinya sekali seharga %1$s atau memasukkan kunci lisensi.</string>
+    <string name="license_check">Periksa lagi</string>
 </resources>

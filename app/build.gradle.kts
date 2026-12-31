@@ -7,14 +7,19 @@ android {
     namespace = "ar.com.psg.video"
     compileSdk = 37
     defaultConfig {
-        applicationId = "ar.com.psg.video"
+        applicationId = "com.aastream.video"
         minSdk = 29
         targetSdk = 37
 
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.4"
+
+        // Para probar contra un servidor local: adb reverse tcp:8787 tcp:8787 y -PlicenseApi=http://127.0.0.1:8787/api/pro
+        val licenseApi = providers.gradleProperty("licenseApi").getOrElse("https://autodashos.com/api/pro")
+        buildConfigField("String", "LICENSE_API", "\"$licenseApi\"")
         base.archivesName = "AA-STREAM-" + versionName
     }
+    buildFeatures { buildConfig = true }
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("debug")

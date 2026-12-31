@@ -31,6 +31,9 @@ internal class NavFeed {
 
 internal fun navSwitchShown(stored: Boolean, access: Boolean) = stored && access
 
+// Android no deja activar el acceso a notificaciones desde la app: se pide una sola vez al abrirla.
+internal fun navAskPending(prefs: SharedPreferences, access: Boolean) = !access && !prefs.getBoolean("navAsked", false)
+
 internal fun navToShow(prefs: SharedPreferences, feed: NavFeed) = if (flag(prefs, "navOverlay")) feed.current else null
 
 internal val navFeed = NavFeed()
@@ -63,6 +66,14 @@ class NavListener : android.service.notification.NotificationListenerService() {
 
 internal fun Context.navAccess() = getSystemService(android.app.NotificationManager::class.java)
     .isNotificationListenerAccessGranted(android.content.ComponentName(this, NavListener::class.java))
+
+internal fun Context.openNavAccess() {
+    val me = android.content.ComponentName(this, NavListener::class.java).flattenToString()
+    val detail = android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+        .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, me)
+    if (android.os.Build.VERSION.SDK_INT >= 30 && runCatching { startActivity(detail) }.isSuccess) return
+    runCatching { startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+}
 
 internal enum class Maneuver { ARRIVE, ROUNDABOUT, U_TURN, KEEP_LEFT, KEEP_RIGHT, LEFT, RIGHT, STRAIGHT }
 

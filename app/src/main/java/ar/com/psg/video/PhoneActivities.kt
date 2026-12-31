@@ -79,6 +79,16 @@ class SettingsActivity : Activity() {
             val ctx = activity
             val screen = preferenceManager.createPreferenceScreen(ctx)
             preferenceScreen = screen
+            android.preference.Preference(ctx).apply {
+                key = "license"
+                layoutResource = R.layout.pref_row
+                order = -2
+                setOnPreferenceClickListener {
+                    ctx.startActivity(Intent(ctx, LicenseActivity::class.java))
+                    true
+                }
+                screen.addPreference(this)
+            }
             // Fila "Verificar alertas", siempre visible. Con las alertas activas no hace nada; si no, pide el permiso. Android deja de
             // mostrar el dialogo tras dos rechazos: en ese caso (o si estan bloqueadas en el sistema) abre los ajustes de la app.
             android.preference.Preference(ctx).apply {
@@ -133,7 +143,7 @@ class SettingsActivity : Activity() {
                     true
                 }
                 if (f.key == "navOverlay") setOnPreferenceChangeListener { _, on ->
-                    if (on == true && !ctx.navAccess()) ctx.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    if (on == true && !ctx.navAccess()) ctx.openNavAccess()
                     true
                 }
             }
@@ -216,8 +226,20 @@ class SettingsActivity : Activity() {
 
         override fun onResume() {
             super.onResume()
+            findPreference("license")?.apply {
+                val email = License.email(activity)
+                setTitle(if (email != null) R.string.license_active else R.string.license_title)
+                summary = when {
+                    email != null -> getString(R.string.license_active_text, email)
+                    License.locked(activity) -> getString(R.string.license_over)
+                    else -> getString(R.string.license_trial, hoursLeft(License.trialLeft(activity)))
+                }
+            }
             val p = findPreference("navOverlay") as? android.preference.SwitchPreference ?: return
+            // Solo cambia lo que se ve: sin permiso se muestra apagado, pero no se guarda (si no, quedaria apagado al dar el permiso).
+            p.isPersistent = false
             p.isChecked = navSwitchShown(flag(activity, "navOverlay"), activity.navAccess())
+            p.isPersistent = true
         }
     }
 }

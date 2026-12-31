@@ -96,6 +96,7 @@
     <string name="flag_settings_everywhere">Show settings button outside the home</string>
     <string name="summary_settings_everywhere">When off, the settings button only appears on the home screen</string>
     <string name="summary_resume_on_reconnect">When the car is turned on again, the video picks up where it stopped. Off, the home page opens.</string>
+    <string name="nav_access_ask">To use it, allow notification access for AA-STREAM on the next screen.</string>
     <string name="nav_access_needed">Allow notification access on the phone: AA-STREAM settings &gt; On-screen navigation</string>
     <string name="offline_hint">Check the phone\'s mobile data or Wi-Fi</string>
     <string name="previous">Previous</string>
@@ -123,4 +124,25 @@
     <string name="dev_remaining_toast" translatable="false">%1$d taps to toggle developer mode</string>
     <string name="live_tv">Live TV</string>
     <string name="group_car_buttons">Car screen buttons</string>
+    <string name="license_title">Activate AA-STREAM</string>
+    <string name="license_over">Your free 24 hours are over</string>
+    <string name="license_trial">Free trial: %1$d h left</string>
+    <string name="license_text">Pay %1$s once and use AA-STREAM on this phone for good. No subscription.</string>
+    <string name="license_buy">Buy for %1$s</string>
+    <string name="license_key">License key</string>
+    <string name="license_key_hint">Dodo Payments emails you the key right after you pay. Paste it here.</string>
+    <string name="license_activate">Activate</string>
+    <string name="license_working">Checking the key…</string>
+    <string name="license_active">AA-STREAM is activated</string>
+    <string name="license_active_text">This phone is activated for %1$s.</string>
+    <string name="license_phone">Phone ID: %1$s</string>
+    <string name="license_error_key">That key is not valid. Copy it again from the email.</string>
+    <string name="license_error_product">That key is for another product.</string>
+    <string name="license_error_inactive">This key is no longer active. It may have been refunded.</string>
+    <string name="license_error_phone">This key is already in use on another phone. Contact support to move it.</string>
+    <string name="license_error_wait">Too many tries. Wait 10 minutes and try again.</string>
+    <string name="license_error_network">No connection. Check your internet and try again.</string>
+    <string name="license_error_server">The server did not answer. Try again in a few minutes.</string>
+    <string name="license_car">Open AA-STREAM on your phone to buy it once for %1$s or enter your license key.</string>
+    <string name="license_check">Check again</string>
 </resources>

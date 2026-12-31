@@ -96,6 +96,7 @@
     <string name="flag_settings_everywhere">Показывать кнопку настроек не только на главной</string>
     <string name="summary_settings_everywhere">Выключено: кнопка настроек отображается только на главном экране</string>
     <string name="summary_resume_on_reconnect">Когда автомобиль снова включается, видео продолжается с того места, где остановилось. Выключено — открывается главная страница.</string>
+    <string name="nav_access_ask">Чтобы использовать её, разрешите AA-STREAM доступ к уведомлениям на следующем экране.</string>
     <string name="nav_access_needed">Разрешите доступ к уведомлениям на телефоне: Настройки AA-STREAM &gt; Навигация на экране</string>
     <string name="offline_hint">Проверьте мобильный интернет или Wi-Fi на телефоне</string>
     <string name="previous">Предыдущее</string>
@@ -107,4 +108,25 @@
     <string name="press_back_again">Нажмите «Назад» ещё раз, чтобы выйти</string>
     <string name="live_tv">Прямой эфир</string>
     <string name="group_car_buttons">Кнопки на экране машины</string>
+    <string name="license_title">Активировать AA-STREAM</string>
+    <string name="license_over">Бесплатные 24 часа закончились</string>
+    <string name="license_trial">Бесплатный период: осталось %1$d ч</string>
+    <string name="license_text">Заплатите %1$s один раз и пользуйтесь AA-STREAM на этом телефоне всегда. Без подписки.</string>
+    <string name="license_buy">Купить за %1$s</string>
+    <string name="license_key">Лицензионный ключ</string>
+    <string name="license_key_hint">Dodo Payments пришлёт ключ на почту сразу после оплаты. Вставьте его сюда.</string>
+    <string name="license_activate">Активировать</string>
+    <string name="license_working">Проверяем ключ…</string>
+    <string name="license_active">AA-STREAM активировано</string>
+    <string name="license_active_text">Этот телефон активирован для %1$s.</string>
+    <string name="license_phone">ID телефона: %1$s</string>
+    <string name="license_error_key">Ключ недействителен. Скопируйте его из письма ещё раз.</string>
+    <string name="license_error_product">Этот ключ от другого продукта.</string>
+    <string name="license_error_inactive">Этот ключ больше не активен. Возможно, за него вернули деньги.</string>
+    <string name="license_error_phone">Этот ключ уже используется на другом телефоне. Напишите в поддержку, чтобы перенести его.</string>
+    <string name="license_error_wait">Слишком много попыток. Подождите 10 минут и попробуйте снова.</string>
+    <string name="license_error_network">Нет соединения. Проверьте интернет и попробуйте снова.</string>
+    <string name="license_error_server">Сервер не ответил. Попробуйте снова через несколько минут.</string>
+    <string name="license_car">Откройте AA-STREAM на телефоне, чтобы купить один раз за %1$s или ввести лицензионный ключ.</string>
+    <string name="license_check">Проверить снова</string>
 </resources>

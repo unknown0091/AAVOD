@@ -118,7 +118,25 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private fun load(url: String) {
         val wv = webView ?: return
         wv.settings.userAgentString = userAgentFor(url, baseUa)
-        wv.loadUrl(url)
+        wv.loadUrl(if (locked) BLANK_URL else url)
+    }
+
+    // Prueba gratis terminada: la pantalla del auto muestra el aviso y el WebView queda en blanco (nada puede seguir sonando).
+    private var locked = License.locked(ctx)
+    private val licenseTick = Runnable { licenseChanged() }
+
+    fun licenseChanged() {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) return
+        ui.removeCallbacks(licenseTick)
+        val now = License.locked(carContext)
+        if (!now && License.email(carContext) == null) ui.postDelayed(licenseTick, License.trialLeft(carContext) + 1000)
+        if (now == locked) return
+        locked = now
+        stopEnd()
+        if (now) setPlaying(false)
+        load(pageUrl)
+        screenManager.popToRoot()
+        invalidate()
     }
 
     private var display: VirtualDisplay? = null
@@ -293,10 +311,13 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         setPlaying(false)
         listenSpeed()
         lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onCreate(owner: LifecycleOwner) = licenseChanged()
+
             override fun onDestroy(owner: LifecycleOwner) {
                 android.util.Log.d(MEDIA_TAG, "PlayerScreen onDestroy playing=$playing sessionActive=${session.isActive}")
                 // Antes de destruir el WebView: su "pause" de cierre no debe pisar el estado de la radio (ver saveRadio).
                 if (carLink === this@PlayerScreen) carLink = null
+                ui.removeCallbacks(licenseTick)
                 stopSpeed()
                 teardown()
                 session.setCallback(idleCallback)
@@ -584,6 +605,7 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     private var noticeShown = false
 
     override fun onGetTemplate(): androidx.car.app.model.Template {
+        if (locked) return lockedTemplate(carContext) { licenseChanged() }
         if (!noticeShown) {
             noticeShown = true
             if (noticeDue(pageUrl))
@@ -696,6 +718,7 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                             view.settings.userAgentString = ua
                             view.reload()
                         }
+                        if (url == BLANK_URL) return
                         pageUrl = url
                         if (url.startsWith("https://")) prefs(carContext).edit().putString("lastUrl", url).apply()
                         invalidate()
@@ -738,7 +761,7 @@ class PlayerScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                         this, start, setOf("https://www.youtube.com", "https://m.youtube.com"),
                     )
                 }
-                loadUrl(pageUrl)
+                loadUrl(if (locked) BLANK_URL else pageUrl)
             }
             webView = wv
             root = frame

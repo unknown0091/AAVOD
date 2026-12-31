@@ -64,6 +64,15 @@ class NavInstructionTest {
     }
 
     @Test
+    fun `access is asked once and only when missing`() {
+        val prefs = MemoryPrefs()
+        assertEquals(true, navAskPending(prefs, access = false))
+        assertEquals(false, navAskPending(prefs, access = true))
+        prefs.edit().putBoolean("navAsked", true).apply()
+        assertEquals(false, navAskPending(prefs, access = false))
+    }
+
+    @Test
     fun `TURN-12 the switch is on by default`() {
         val prefs = MemoryPrefs()
         assertEquals(true, flag(prefs, "navOverlay"))

@@ -41,6 +41,10 @@
 
         <activity android:name=".SettingsActivity" />
 
+        <activity
+            android:name=".LicenseActivity"
+            android:windowSoftInputMode="adjustResize" />
+
         <service
             android:name=".MediaService"
             android:exported="true">

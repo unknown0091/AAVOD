@@ -96,6 +96,7 @@
     <string name="flag_settings_everywhere">Ayarlar düğmesini ana sayfa dışında da göster</string>
     <string name="summary_settings_everywhere">Kapalıyken ayarlar düğmesi yalnızca ana ekranda görünür</string>
     <string name="summary_resume_on_reconnect">Araç tekrar çalıştırıldığında video kaldığı yerden devam eder. Kapalıyken ana sayfa açılır.</string>
+    <string name="nav_access_ask">Kullanmak için sonraki ekranda AA-STREAM\'in bildirimlere erişmesine izin ver.</string>
     <string name="nav_access_needed">Telefonda bildirim erişimine izin ver: AA-STREAM ayarları &gt; Ekranda navigasyon</string>
     <string name="offline_hint">Telefonun mobil verisini veya Wi-Fi\'ını kontrol et</string>
     <string name="previous">Önceki</string>
@@ -107,4 +108,25 @@
     <string name="press_back_again">Çıkmak için tekrar geri tuşuna bas</string>
     <string name="live_tv">Canlı TV</string>
     <string name="group_car_buttons">Araç ekranı düğmeleri</string>
+    <string name="license_title">AA-STREAM\'i etkinleştir</string>
+    <string name="license_over">24 saatlik ücretsiz süren bitti</string>
+    <string name="license_trial">Ücretsiz deneme: %1$d saat kaldı</string>
+    <string name="license_text">Bir kez %1$s öde, AA-STREAM\'i bu telefonda hep kullan. Abonelik yok.</string>
+    <string name="license_buy">%1$s karşılığında satın al</string>
+    <string name="license_key">Lisans anahtarı</string>
+    <string name="license_key_hint">Dodo Payments, ödemeden hemen sonra anahtarı e-postayla gönderir. Buraya yapıştır.</string>
+    <string name="license_activate">Etkinleştir</string>
+    <string name="license_working">Anahtar kontrol ediliyor…</string>
+    <string name="license_active">AA-STREAM etkin</string>
+    <string name="license_active_text">Bu telefon %1$s için etkinleştirildi.</string>
+    <string name="license_phone">Telefon kimliği: %1$s</string>
+    <string name="license_error_key">Bu anahtar geçerli değil. E-postadan yeniden kopyala.</string>
+    <string name="license_error_product">Bu anahtar başka bir ürüne ait.</string>
+    <string name="license_error_inactive">Bu anahtar artık etkin değil. İade edilmiş olabilir.</string>
+    <string name="license_error_phone">Bu anahtar başka bir telefonda kullanılıyor. Taşımak için destekle iletişime geç.</string>
+    <string name="license_error_wait">Çok fazla deneme. 10 dakika bekleyip yeniden dene.</string>
+    <string name="license_error_network">Bağlantı yok. İnternetini kontrol edip yeniden dene.</string>
+    <string name="license_error_server">Sunucu yanıt vermedi. Birkaç dakika sonra yeniden dene.</string>
+    <string name="license_car">Bir kez %1$s ödeyerek satın almak veya lisans anahtarını girmek için telefonda AA-STREAM\'i aç.</string>
+    <string name="license_check">Yeniden kontrol et</string>
 </resources>

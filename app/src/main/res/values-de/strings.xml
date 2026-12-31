@@ -96,6 +96,7 @@
     <string name="flag_settings_everywhere">Einstellungen-Taste außerhalb der Startseite anzeigen</string>
     <string name="summary_settings_everywhere">Aus: Die Einstellungen-Taste erscheint nur auf dem Startbildschirm</string>
     <string name="summary_resume_on_reconnect">Wenn das Auto wieder gestartet wird, läuft das Video dort weiter, wo es aufgehört hat. Aus: Die Startseite öffnet sich.</string>
+    <string name="nav_access_ask">Erlaube dafür auf dem nächsten Bildschirm AA-STREAM den Zugriff auf Benachrichtigungen.</string>
     <string name="nav_access_needed">Erlaube auf dem Handy den Zugriff auf Benachrichtigungen: AA-STREAM-Einstellungen &gt; Navigation auf dem Bildschirm</string>
     <string name="offline_hint">Prüfe mobile Daten oder WLAN des Handys</string>
     <string name="previous">Vorheriges</string>
@@ -107,4 +108,25 @@
     <string name="press_back_again">Zum Beenden erneut „Zurück“ drücken</string>
     <string name="live_tv">Live-TV</string>
     <string name="group_car_buttons">Tasten auf dem Autobildschirm</string>
+    <string name="license_title">AA-STREAM aktivieren</string>
+    <string name="license_over">Deine 24 Gratisstunden sind vorbei</string>
+    <string name="license_trial">Gratis testen: noch %1$d Std.</string>
+    <string name="license_text">Zahle einmal %1$s und nutze AA-STREAM auf diesem Handy dauerhaft. Kein Abo.</string>
+    <string name="license_buy">Für %1$s kaufen</string>
+    <string name="license_key">Lizenzschlüssel</string>
+    <string name="license_key_hint">Dodo Payments schickt dir den Schlüssel direkt nach der Zahlung per E-Mail. Füge ihn hier ein.</string>
+    <string name="license_activate">Aktivieren</string>
+    <string name="license_working">Schlüssel wird geprüft…</string>
+    <string name="license_active">AA-STREAM ist aktiviert</string>
+    <string name="license_active_text">Dieses Handy ist für %1$s aktiviert.</string>
+    <string name="license_phone">Handy-ID: %1$s</string>
+    <string name="license_error_key">Dieser Schlüssel ist ungültig. Kopiere ihn noch einmal aus der E-Mail.</string>
+    <string name="license_error_product">Dieser Schlüssel gehört zu einem anderen Produkt.</string>
+    <string name="license_error_inactive">Dieser Schlüssel ist nicht mehr aktiv. Vielleicht wurde er erstattet.</string>
+    <string name="license_error_phone">Dieser Schlüssel wird schon auf einem anderen Handy genutzt. Der Support kann ihn umziehen.</string>
+    <string name="license_error_wait">Zu viele Versuche. Warte 10 Minuten und versuche es erneut.</string>
+    <string name="license_error_network">Keine Verbindung. Prüfe dein Internet und versuche es erneut.</string>
+    <string name="license_error_server">Der Server hat nicht geantwortet. Versuche es in ein paar Minuten erneut.</string>
+    <string name="license_car">Öffne AA-STREAM auf dem Handy, um es einmalig für %1$s zu kaufen oder deinen Lizenzschlüssel einzugeben.</string>
+    <string name="license_check">Erneut prüfen</string>
 </resources>

@@ -96,6 +96,7 @@
     <string name="flag_settings_everywhere">Mostrar o botão de configurações fora da home</string>
     <string name="summary_settings_everywhere">Desativado, o botão de configurações só aparece na tela inicial</string>
     <string name="summary_resume_on_reconnect">Ao ligar o carro de novo, volta no vídeo de onde parou. Desligado, abre a página inicial.</string>
+    <string name="nav_access_ask">Para usar, permita que o AA-STREAM acesse as notificações na próxima tela.</string>
     <string name="nav_access_needed">Permita o acesso às notificações no celular: Configurações do AA-STREAM &gt; Navegação na tela</string>
     <string name="offline_hint">Confira os dados móveis ou o Wi-Fi do celular</string>
     <string name="previous">Anterior</string>
@@ -107,4 +108,25 @@
     <string name="press_back_again">Pressione voltar novamente para sair</string>
     <string name="live_tv">TV ao vivo</string>
     <string name="group_car_buttons">Botões na tela do carro</string>
+    <string name="license_title">Ativar o AA-STREAM</string>
+    <string name="license_over">Suas 24 horas grátis acabaram</string>
+    <string name="license_trial">Teste grátis: restam %1$d h</string>
+    <string name="license_text">Pague %1$s uma única vez e use o AA-STREAM neste celular para sempre. Sem assinatura.</string>
+    <string name="license_buy">Comprar por %1$s</string>
+    <string name="license_key">Chave de licença</string>
+    <string name="license_key_hint">A Dodo Payments envia a chave por e-mail assim que você paga. Cole aqui.</string>
+    <string name="license_activate">Ativar</string>
+    <string name="license_working">Verificando a chave…</string>
+    <string name="license_active">O AA-STREAM está ativado</string>
+    <string name="license_active_text">Este celular está ativado para %1$s.</string>
+    <string name="license_phone">ID do celular: %1$s</string>
+    <string name="license_error_key">Essa chave não é válida. Copie de novo do e-mail.</string>
+    <string name="license_error_product">Essa chave é de outro produto.</string>
+    <string name="license_error_inactive">Esta chave não está mais ativa. Talvez tenha sido reembolsada.</string>
+    <string name="license_error_phone">Esta chave já está em uso em outro celular. Fale com o suporte para transferi-la.</string>
+    <string name="license_error_wait">Muitas tentativas. Espere 10 minutos e tente de novo.</string>
+    <string name="license_error_network">Sem conexão. Verifique sua internet e tente de novo.</string>
+    <string name="license_error_server">O servidor não respondeu. Tente de novo em alguns minutos.</string>
+    <string name="license_car">Abra o AA-STREAM no celular para comprar uma única vez por %1$s ou digitar sua chave de licença.</string>
+    <string name="license_check">Verificar de novo</string>
 </resources>

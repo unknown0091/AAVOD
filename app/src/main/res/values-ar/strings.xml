@@ -96,6 +96,7 @@
     <string name="flag_settings_everywhere">إظهار زر الإعدادات خارج الشاشة الرئيسية</string>
     <string name="summary_settings_everywhere">عند الإيقاف، يظهر زر الإعدادات في الشاشة الرئيسية فقط</string>
     <string name="summary_resume_on_reconnect">عند تشغيل السيارة مرة أخرى، يتابع الفيديو من حيث توقف. عند الإيقاف، تفتح الصفحة الرئيسية.</string>
+    <string name="nav_access_ask">لاستخدامه، اسمح لتطبيق AA-STREAM بالوصول إلى الإشعارات في الشاشة التالية.</string>
     <string name="nav_access_needed">اسمح بالوصول إلى الإشعارات على الهاتف: إعدادات AA-STREAM &gt; التنقل على الشاشة</string>
     <string name="offline_hint">تحقق من بيانات الجوال أو Wi-Fi على الهاتف</string>
     <string name="previous">السابق</string>
@@ -107,4 +108,25 @@
     <string name="press_back_again">اضغط رجوع مرة أخرى للخروج</string>
     <string name="live_tv">البث المباشر</string>
     <string name="group_car_buttons">أزرار شاشة السيارة</string>
+    <string name="license_title">تفعيل AA-STREAM</string>
+    <string name="license_over">انتهت الـ 24 ساعة المجانية</string>
+    <string name="license_trial">التجربة المجانية: بقي %1$d ساعة</string>
+    <string name="license_text">ادفع %1$s مرة واحدة واستخدم AA-STREAM على هذا الهاتف دائمًا. بدون اشتراك.</string>
+    <string name="license_buy">الشراء مقابل %1$s</string>
+    <string name="license_key">مفتاح الترخيص</string>
+    <string name="license_key_hint">ترسل Dodo Payments المفتاح إلى بريدك فور الدفع. الصقه هنا.</string>
+    <string name="license_activate">تفعيل</string>
+    <string name="license_working">جارٍ التحقق من المفتاح…</string>
+    <string name="license_active">تم تفعيل AA-STREAM</string>
+    <string name="license_active_text">هذا الهاتف مفعّل باسم %1$s.</string>
+    <string name="license_phone">معرّف الهاتف: %1$s</string>
+    <string name="license_error_key">هذا المفتاح غير صالح. انسخه مرة أخرى من البريد.</string>
+    <string name="license_error_product">هذا المفتاح لمنتج آخر.</string>
+    <string name="license_error_inactive">لم يعد هذا المفتاح فعالًا. ربما استُرد ثمنه.</string>
+    <string name="license_error_phone">هذا المفتاح مستخدم على هاتف آخر. تواصل مع الدعم لنقله.</string>
+    <string name="license_error_wait">محاولات كثيرة. انتظر 10 دقائق ثم حاول مجددًا.</string>
+    <string name="license_error_network">لا يوجد اتصال. تحقق من الإنترنت ثم حاول مجددًا.</string>
+    <string name="license_error_server">لم يرد الخادم. حاول مجددًا بعد بضع دقائق.</string>
+    <string name="license_car">افتح AA-STREAM على هاتفك لشرائه مرة واحدة مقابل %1$s أو لإدخال مفتاح الترخيص.</string>
+    <string name="license_check">تحقق مجددًا</string>
 </resources>

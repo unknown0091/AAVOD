@@ -138,6 +138,15 @@ class CarNoticeScreen(ctx: CarContext) : Screen(ctx) {
         .build()
 }
 
+internal const val BLANK_URL = "about:blank"
+
+// Se activa en el telefono; al hacerlo la pantalla del auto vuelve sola (License.changed). El boton es por si acaso.
+internal fun lockedTemplate(ctx: CarContext, onCheck: () -> Unit) = MessageTemplate.Builder(ctx.getString(R.string.license_car, PRICE))
+    .setTitle(ctx.getString(R.string.license_over))
+    .setIcon(CarIcon.Builder(IconCompat.createWithResource(ctx, R.drawable.ic_smartphone)).build())
+    .addAction(Action.Builder().setTitle(ctx.getString(R.string.license_check)).setOnClickListener { onCheck() }.build())
+    .build()
+
 class SearchScreen(ctx: CarContext, private val onQuery: (String) -> Unit) : Screen(ctx) {
     private fun search(q: String) {
         val prefs = prefs(carContext)
